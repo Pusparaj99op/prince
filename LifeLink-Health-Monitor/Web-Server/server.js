@@ -85,7 +85,7 @@ connectDB();
 
 // API Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/devices', authMiddleware, deviceRoutes);
+// app.use('/api/devices', authMiddleware, deviceRoutes);
 app.use('/api/data', dataRoutes); // No auth for ESP32 data posting
 app.use('/api/alerts', authMiddleware, alertRoutes);
 app.use('/api/monitor', monitorRoutes); // Public access for monitor data
