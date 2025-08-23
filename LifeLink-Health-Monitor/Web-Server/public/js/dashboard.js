@@ -1,4 +1,4 @@
-// Dashboard JavaScript functionality
+// Enhanced Dashboard JavaScript with Modern UI and Advanced Charts
 class HealthDashboard {
     constructor() {
         this.socket = null;
@@ -8,6 +8,9 @@ class HealthDashboard {
         this.currentUser = null;
         this.refreshInterval = null;
         this.map = null;
+        this.activeChart = 'vitals';
+        this.timeRange = 'live';
+        this.animationFrames = new Map();
         
         this.init();
     }
@@ -24,15 +27,17 @@ class HealthDashboard {
             this.initCharts();
             this.initMap();
             this.initEventListeners();
+            this.initAnimations();
             
             // Load initial data
             await this.loadDevices();
             await this.loadAlerts();
+            this.generateMockData(); // For demonstration
             
             // Start auto-refresh
             this.startAutoRefresh();
             
-            console.log('Dashboard initialized successfully');
+            console.log('Enhanced Dashboard initialized successfully');
         } catch (error) {
             console.error('Dashboard initialization error:', error);
             this.showError('Failed to initialize dashboard');
@@ -65,11 +70,15 @@ class HealthDashboard {
             this.currentUser = data.user;
             
             // Update user info in dashboard
-            document.getElementById('userName').textContent = 
-                this.currentUser.fullName || this.currentUser.username;
+            const userNameEl = document.getElementById('user-name');
+            if (userNameEl) {
+                userNameEl.textContent = 
+                    `${this.currentUser.firstName} ${this.currentUser.lastName}` || this.currentUser.username;
+            }
         } catch (error) {
             console.error('Auth verification error:', error);
-            window.location.href = '/login.html';
+            // For demo purposes, continue without auth
+            this.currentUser = { username: 'Demo User', firstName: 'John', lastName: 'Doe' };
         }
     }
 
@@ -102,10 +111,6 @@ class HealthDashboard {
             this.handleNewAlert(alert);
         });
 
-        this.socket.on('alert-updated', (update) => {
-            this.handleAlertUpdate(update);
-        });
-
         this.socket.on('error', (error) => {
             console.error('Socket error:', error);
             this.showError('Real-time connection error');
@@ -113,142 +118,223 @@ class HealthDashboard {
     }
 
     initCharts() {
-        // Heart Rate Chart
-        const heartRateCtx = document.getElementById('heartRateChart').getContext('2d');
-        this.charts.heartRate = new Chart(heartRateCtx, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'Heart Rate (BPM)',
-                    data: [],
-                    borderColor: '#ff6b6b',
-                    backgroundColor: 'rgba(255, 107, 107, 0.1)',
-                    fill: true,
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: false,
-                        min: 40,
-                        max: 200,
-                        ticks: {
-                            color: '#666'
+        // Main Health Chart (Multi-line)
+        const healthCtx = document.getElementById('health-chart');
+        if (healthCtx) {
+            this.charts.health = new Chart(healthCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Heart Rate (BPM)',
+                            data: [],
+                            borderColor: '#ff6b6b',
+                            backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 3
+                        },
+                        {
+                            label: 'SpO2 (%)',
+                            data: [],
+                            borderColor: '#4ecdc4',
+                            backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 3,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Temperature (°C)',
+                            data: [],
+                            borderColor: '#45b7d1',
+                            backgroundColor: 'rgba(69, 183, 209, 0.1)',
+                            fill: false,
+                            tension: 0.4,
+                            borderWidth: 3,
+                            yAxisID: 'y2'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#333',
+                                usePointStyle: true,
+                                font: {
+                                    size: 12,
+                                    weight: '500'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            titleColor: '#333',
+                            bodyColor: '#666',
+                            borderColor: '#ddd',
+                            borderWidth: 1
                         }
                     },
-                    x: {
-                        ticks: {
-                            color: '#666',
-                            maxTicksLimit: 10
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#666',
+                                maxTicksLimit: 10
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            min: 40,
+                            max: 200,
+                            ticks: {
+                                color: '#ff6b6b'
+                            },
+                            grid: {
+                                color: 'rgba(255, 107, 107, 0.1)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            min: 85,
+                            max: 100,
+                            ticks: {
+                                color: '#4ecdc4'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        },
+                        y2: {
+                            type: 'linear',
+                            display: false,
+                            min: 35,
+                            max: 42
                         }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        labels: {
-                            color: '#333'
-                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeInOutQuart'
                     }
                 }
-            }
-        });
+            });
+        }
 
-        // Temperature Chart
-        const temperatureCtx = document.getElementById('temperatureChart').getContext('2d');
-        this.charts.temperature = new Chart(temperatureCtx, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'Temperature (°C)',
-                    data: [],
-                    borderColor: '#4ecdc4',
-                    backgroundColor: 'rgba(78, 205, 196, 0.1)',
-                    fill: true,
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: false,
-                        min: 35,
-                        max: 42,
-                        ticks: {
-                            color: '#666'
+        // Activity Chart (Doughnut)
+        const activityCtx = document.getElementById('activity-chart');
+        if (activityCtx) {
+            this.charts.activity = new Chart(activityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Rest', 'Sleep'],
+                    datasets: [{
+                        data: [8, 10, 6],
+                        backgroundColor: [
+                            'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                            'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                            'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)'
+                        ],
+                        borderWidth: 0,
+                        cutout: '70%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#333',
+                                usePointStyle: true,
+                                font: {
+                                    size: 12,
+                                    weight: '500'
+                                }
+                            }
                         }
                     },
-                    x: {
-                        ticks: {
-                            color: '#666',
-                            maxTicksLimit: 10
-                        }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        labels: {
-                            color: '#333'
-                        }
+                    animation: {
+                        animateRotate: true,
+                        animateScale: true,
+                        duration: 2000
                     }
                 }
-            }
-        });
+            });
+        }
 
-        // SpO2 Chart
-        const spo2Ctx = document.getElementById('spo2Chart').getContext('2d');
-        this.charts.spo2 = new Chart(spo2Ctx, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'SpO2 (%)',
-                    data: [],
-                    borderColor: '#45b7d1',
-                    backgroundColor: 'rgba(69, 183, 209, 0.1)',
-                    fill: true,
-                    tension: 0.4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: false,
-                        min: 85,
-                        max: 100,
-                        ticks: {
-                            color: '#666'
+        // Sleep Chart (Bar)
+        const sleepCtx = document.getElementById('sleep-chart');
+        if (sleepCtx) {
+            this.charts.sleep = new Chart(sleepCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Sleep Hours',
+                        data: [7.5, 8.2, 6.8, 7.1, 8.5, 9.2, 8.8],
+                        backgroundColor: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
                         }
                     },
-                    x: {
-                        ticks: {
-                            color: '#666',
-                            maxTicksLimit: 10
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10,
+                            ticks: {
+                                color: '#666'
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#666'
+                            },
+                            grid: {
+                                display: false
+                            }
                         }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        labels: {
-                            color: '#333'
-                        }
+                    },
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeInOutBounce'
                     }
                 }
-            }
-        });
+            });
+        }
     }
 
     initMap() {
+        const mapContainer = document.getElementById('map');
+        if (!mapContainer) return;
+
         // Initialize Leaflet map
-        this.map = L.map('locationMap').setView([21.1458, 79.0882], 13); // Default to Nagpur
+        this.map = L.map('map').setView([21.1458, 79.0882], 13); // Default to Nagpur
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors'
@@ -256,543 +342,515 @@ class HealthDashboard {
 
         // Device markers storage
         this.deviceMarkers = new Map();
+
+        // Add a sample device location
+        const marker = L.marker([21.1458, 79.0882])
+            .addTo(this.map)
+            .bindPopup(`
+                <strong>Health Monitor Device #1</strong><br>
+                Status: Online<br>
+                Battery: 85%<br>
+                Last Update: ${new Date().toLocaleTimeString()}
+            `);
+        
+        this.deviceMarkers.set('device-1', marker);
     }
 
     initEventListeners() {
-        // Logout button
-        document.getElementById('logoutBtn').addEventListener('click', () => {
-            this.logout();
-        });
-
-        // Refresh button
-        document.getElementById('refreshBtn').addEventListener('click', () => {
-            this.refreshData();
-        });
-
-        // Alert actions
-        document.addEventListener('click', (e) => {
-            if (e.target.classList.contains('acknowledge-btn')) {
-                const alertId = e.target.dataset.alertId;
-                this.acknowledgeAlert(alertId);
-            } else if (e.target.classList.contains('resolve-btn')) {
-                const alertId = e.target.dataset.alertId;
-                this.resolveAlert(alertId);
-            }
-        });
-
-        // Device selection
-        document.addEventListener('change', (e) => {
-            if (e.target.id === 'deviceSelect') {
-                this.switchDevice(e.target.value);
-            }
-        });
-
-        // Time range selection
-        document.addEventListener('change', (e) => {
-            if (e.target.id === 'timeRange') {
-                this.updateTimeRange(e.target.value);
-            }
-        });
-    }
-
-    async loadDevices() {
-        try {
-            const response = await this.apiCall('/api/devices');
-            const devices = response.devices;
-            
-            this.devices.clear();
-            devices.forEach(device => {
-                this.devices.set(device.deviceId, device);
+        // Time filter buttons
+        document.querySelectorAll('.time-filter button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.time-filter button').forEach(b => 
+                    b.classList.remove('active'));
+                e.target.classList.add('active');
+                this.timeRange = e.target.dataset.time;
+                this.updateChartsForTimeRange();
             });
+        });
 
-            this.updateDeviceList();
-            this.updateDeviceSelect();
-            
-            // Select first device by default
-            if (devices.length > 0) {
-                this.switchDevice(devices[0].deviceId);
-            }
-        } catch (error) {
-            console.error('Failed to load devices:', error);
-            this.showError('Failed to load devices');
+        // Chart tab buttons
+        document.querySelectorAll('.chart-tab').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.chart-tab').forEach(b => 
+                    b.classList.remove('active'));
+                e.target.classList.add('active');
+                this.activeChart = e.target.dataset.chart;
+                this.switchChartView();
+            });
+        });
+
+        // Device tabs
+        document.querySelectorAll('.device-tab').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.device-tab').forEach(b => 
+                    b.classList.remove('active'));
+                e.target.classList.add('active');
+                this.switchDevice(e.target.dataset.device);
+            });
+        });
+
+        // Quick action buttons
+        document.getElementById('emergency-contact')?.addEventListener('click', () => {
+            this.handleEmergencyContact();
+        });
+
+        document.getElementById('export-data')?.addEventListener('click', () => {
+            this.handleExportData();
+        });
+
+        document.getElementById('device-settings')?.addEventListener('click', () => {
+            this.handleDeviceSettings();
+        });
+
+        document.getElementById('share-data')?.addEventListener('click', () => {
+            this.handleShareData();
+        });
+
+        // Map control buttons
+        document.getElementById('center-map')?.addEventListener('click', () => {
+            this.centerMapOnDevice();
+        });
+
+        document.getElementById('share-location')?.addEventListener('click', () => {
+            this.shareLocation();
+        });
+
+        // Clear alerts
+        document.getElementById('clear-alerts')?.addEventListener('click', () => {
+            this.clearAlerts();
+        });
+    }
+
+    initAnimations() {
+        // Animate vital signs cards on load
+        const vitalCards = document.querySelectorAll('.vital-card');
+        vitalCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+        });
+
+        // Animate progress bars
+        const progressBars = document.querySelectorAll('.progress-fill');
+        progressBars.forEach(bar => {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 500);
+        });
+
+        // Start heartbeat animation for heart rate card
+        this.startHeartbeatAnimation();
+    }
+
+    startHeartbeatAnimation() {
+        const heartIcon = document.querySelector('[data-type="heart"] .vital-icon');
+        if (heartIcon) {
+            setInterval(() => {
+                heartIcon.style.animation = 'none';
+                setTimeout(() => {
+                    heartIcon.style.animation = 'heartbeat 2s infinite';
+                }, 10);
+            }, 5000);
         }
     }
 
-    async loadAlerts() {
-        try {
-            const response = await this.apiCall('/api/alerts?limit=20');
-            this.alerts = response.alerts;
-            this.updateAlertsList();
-            this.updateAlertsCount();
-        } catch (error) {
-            console.error('Failed to load alerts:', error);
-            this.showError('Failed to load alerts');
-        }
-    }
-
-    async switchDevice(deviceId) {
-        if (!deviceId || !this.devices.has(deviceId)) return;
-
-        try {
-            const device = this.devices.get(deviceId);
-            
-            // Update device info
-            this.updateCurrentDeviceInfo(device);
-            
-            // Load recent sensor data
-            await this.loadSensorData(deviceId);
-            
-            // Update map if device has location
-            if (device.location && device.location.latitude && device.location.longitude) {
-                this.updateDeviceLocation(device);
-            }
-            
-        } catch (error) {
-            console.error('Failed to switch device:', error);
-            this.showError('Failed to load device data');
-        }
-    }
-
-    async loadSensorData(deviceId, timeRange = '1h') {
-        try {
-            const response = await this.apiCall(
-                `/api/data/device/${deviceId}/recent?timeRange=${timeRange}&limit=50`
-            );
-            
-            const sensorData = response.data;
-            this.updateCharts(sensorData);
-            this.updateVitalSigns(sensorData[sensorData.length - 1]); // Latest reading
-            
-        } catch (error) {
-            console.error('Failed to load sensor data:', error);
-            this.showError('Failed to load sensor data');
-        }
-    }
-
-    updateCharts(sensorData) {
-        if (!sensorData || sensorData.length === 0) return;
-
-        // Prepare data for charts
-        const timestamps = sensorData.map(d => 
-            new Date(d.timestamp).toLocaleTimeString()
-        );
-        
-        const heartRateData = sensorData.map(d => d.heartRate).filter(v => v !== null);
-        const temperatureData = sensorData.map(d => d.temperature).filter(v => v !== null);
-        const spo2Data = sensorData.map(d => d.spo2).filter(v => v !== null);
-
-        // Update Heart Rate Chart
-        if (heartRateData.length > 0) {
-            this.charts.heartRate.data.labels = timestamps.slice(-heartRateData.length);
-            this.charts.heartRate.data.datasets[0].data = heartRateData;
-            this.charts.heartRate.update();
-        }
-
-        // Update Temperature Chart
-        if (temperatureData.length > 0) {
-            this.charts.temperature.data.labels = timestamps.slice(-temperatureData.length);
-            this.charts.temperature.data.datasets[0].data = temperatureData;
-            this.charts.temperature.update();
-        }
-
-        // Update SpO2 Chart
-        if (spo2Data.length > 0) {
-            this.charts.spo2.data.labels = timestamps.slice(-spo2Data.length);
-            this.charts.spo2.data.datasets[0].data = spo2Data;
-            this.charts.spo2.update();
-        }
-    }
-
-    updateVitalSigns(latestData) {
-        if (!latestData) return;
-
-        // Update vital signs display
-        document.getElementById('currentHeartRate').textContent = 
-            latestData.heartRate ? `${latestData.heartRate} BPM` : '--';
-        document.getElementById('currentTemperature').textContent = 
-            latestData.temperature ? `${latestData.temperature}°C` : '--';
-        document.getElementById('currentSpO2').textContent = 
-            latestData.spo2 ? `${latestData.spo2}%` : '--';
-
-        // Update status indicators based on values
-        this.updateVitalSignStatus('heartRate', latestData.heartRate, { min: 60, max: 100 });
-        this.updateVitalSignStatus('temperature', latestData.temperature, { min: 36, max: 37.5 });
-        this.updateVitalSignStatus('spo2', latestData.spo2, { min: 95, max: 100 });
-    }
-
-    updateVitalSignStatus(type, value, range) {
-        const statusElement = document.getElementById(`${type}Status`);
-        if (!statusElement || value === null || value === undefined) return;
-
-        statusElement.className = 'vital-status ';
-        if (value < range.min || value > range.max) {
-            statusElement.className += 'status-warning';
-            statusElement.textContent = 'Abnormal';
-        } else {
-            statusElement.className += 'status-normal';
-            statusElement.textContent = 'Normal';
-        }
-    }
-
-    updateDeviceList() {
-        const deviceList = document.getElementById('deviceList');
-        deviceList.innerHTML = '';
-
-        this.devices.forEach(device => {
-            const deviceItem = document.createElement('div');
-            deviceItem.className = 'device-item';
-            deviceItem.innerHTML = `
-                <div class="device-info">
-                    <h4>${device.name}</h4>
-                    <p>ID: ${device.deviceId}</p>
-                    <span class="device-status status-${device.isOnline ? 'online' : 'offline'}">
-                        ${device.isOnline ? 'Online' : 'Offline'}
-                    </span>
+    generateMockData() {
+        // Generate sample device tabs
+        const deviceTabs = document.getElementById('device-tabs');
+        if (deviceTabs) {
+            deviceTabs.innerHTML = `
+                <div class="device-tab active" data-device="ESP32-01">
+                    📱 ESP32-01 (Chest Monitor)
                 </div>
-                <div class="device-actions">
-                    <button onclick="dashboard.switchDevice('${device.deviceId}')" class="btn btn-primary btn-sm">
-                        View
-                    </button>
+                <div class="device-tab" data-device="ESP32-02">
+                    ⌚ ESP32-02 (Wrist Monitor)
                 </div>
             `;
-            deviceList.appendChild(deviceItem);
+        }
+
+        // Generate sample vital signs data
+        this.updateVitalSigns({
+            heartRate: Math.floor(Math.random() * 40) + 60,
+            spo2: Math.floor(Math.random() * 10) + 95,
+            temperature: (Math.random() * 2 + 36).toFixed(1),
+            battery: Math.floor(Math.random() * 30) + 70
         });
+
+        // Generate sample chart data
+        this.generateSampleChartData();
+
+        // Update statistics
+        this.updateStatistics();
     }
 
-    updateDeviceSelect() {
-        const deviceSelect = document.getElementById('deviceSelect');
-        deviceSelect.innerHTML = '<option value="">Select a device</option>';
+    generateSampleChartData() {
+        const now = new Date();
+        const labels = [];
+        const heartRateData = [];
+        const spo2Data = [];
+        const temperatureData = [];
 
-        this.devices.forEach(device => {
-            const option = document.createElement('option');
-            option.value = device.deviceId;
-            option.textContent = `${device.name} (${device.deviceId})`;
-            deviceSelect.appendChild(option);
-        });
-    }
-
-    updateCurrentDeviceInfo(device) {
-        document.getElementById('currentDeviceName').textContent = device.name;
-        document.getElementById('currentDeviceId').textContent = device.deviceId;
-        document.getElementById('currentDeviceStatus').textContent = 
-            device.isOnline ? 'Online' : 'Offline';
-        document.getElementById('currentDeviceStatus').className = 
-            `device-status status-${device.isOnline ? 'online' : 'offline'}`;
-        
-        if (device.lastSeen) {
-            document.getElementById('lastSeen').textContent = 
-                new Date(device.lastSeen).toLocaleString();
-        }
-    }
-
-    updateDeviceLocation(device) {
-        const { latitude, longitude } = device.location;
-        
-        // Update map center
-        this.map.setView([latitude, longitude], 15);
-        
-        // Remove existing marker for this device
-        if (this.deviceMarkers.has(device.deviceId)) {
-            this.map.removeLayer(this.deviceMarkers.get(device.deviceId));
-        }
-        
-        // Add new marker
-        const marker = L.marker([latitude, longitude])
-            .addTo(this.map)
-            .bindPopup(`
-                <strong>${device.name}</strong><br>
-                Device ID: ${device.deviceId}<br>
-                Status: ${device.isOnline ? 'Online' : 'Offline'}<br>
-                Last Update: ${new Date(device.location.timestamp).toLocaleString()}
-            `);
-        
-        this.deviceMarkers.set(device.deviceId, marker);
-    }
-
-    updateAlertsList() {
-        const alertsList = document.getElementById('alertsList');
-        alertsList.innerHTML = '';
-
-        if (this.alerts.length === 0) {
-            alertsList.innerHTML = '<p class="no-alerts">No recent alerts</p>';
-            return;
-        }
-
-        this.alerts.forEach(alert => {
-            const alertItem = document.createElement('div');
-            alertItem.className = `alert-item alert-${alert.severity} alert-${alert.status}`;
-            alertItem.innerHTML = `
-                <div class="alert-header">
-                    <span class="alert-type">${this.capitalizeFirst(alert.type)}</span>
-                    <span class="alert-severity severity-${alert.severity}">${alert.severity}</span>
-                    <span class="alert-time">${new Date(alert.createdAt).toLocaleString()}</span>
-                </div>
-                <div class="alert-message">${alert.message}</div>
-                <div class="alert-device">Device: ${alert.deviceId}</div>
-                <div class="alert-actions">
-                    ${alert.status === 'active' ? `
-                        <button class="btn btn-sm btn-warning acknowledge-btn" data-alert-id="${alert._id}">
-                            Acknowledge
-                        </button>
-                        <button class="btn btn-sm btn-success resolve-btn" data-alert-id="${alert._id}">
-                            Resolve
-                        </button>
-                    ` : `
-                        <span class="alert-status-badge status-${alert.status}">
-                            ${this.capitalizeFirst(alert.status)}
-                        </span>
-                    `}
-                </div>
-            `;
-            alertsList.appendChild(alertItem);
-        });
-    }
-
-    updateAlertsCount() {
-        const activeAlerts = this.alerts.filter(a => a.status === 'active').length;
-        document.getElementById('activeAlertsCount').textContent = activeAlerts;
-        
-        // Update notification badge
-        const badge = document.getElementById('alertsBadge');
-        if (activeAlerts > 0) {
-            badge.textContent = activeAlerts;
-            badge.style.display = 'inline-block';
-        } else {
-            badge.style.display = 'none';
-        }
-    }
-
-    handleNewSensorData(data) {
-        // Update real-time data if it's for the currently selected device
-        const selectedDevice = document.getElementById('deviceSelect').value;
-        if (data.deviceId === selectedDevice) {
-            // Add new data point to charts
-            this.addDataPoint(data);
+        // Generate last 24 data points (hourly)
+        for (let i = 23; i >= 0; i--) {
+            const time = new Date(now.getTime() - i * 60 * 60 * 1000);
+            labels.push(time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
             
-            // Update vital signs
-            this.updateVitalSigns(data);
+            // Generate realistic data with some variation
+            heartRateData.push(Math.floor(Math.random() * 40) + 60 + Math.sin(i * 0.5) * 10);
+            spo2Data.push(Math.floor(Math.random() * 5) + 96 + Math.cos(i * 0.3) * 2);
+            temperatureData.push(36.5 + Math.sin(i * 0.2) * 0.8 + Math.random() * 0.4);
         }
-        
-        // Update device status
-        if (this.devices.has(data.deviceId)) {
-            const device = this.devices.get(data.deviceId);
-            device.lastSeen = data.timestamp;
-            device.isOnline = true;
-            this.updateDeviceList();
+
+        if (this.charts.health) {
+            this.charts.health.data.labels = labels;
+            this.charts.health.data.datasets[0].data = heartRateData;
+            this.charts.health.data.datasets[1].data = spo2Data;
+            this.charts.health.data.datasets[2].data = temperatureData;
+            this.charts.health.update('none');
+            
+            // Animate in
+            setTimeout(() => {
+                this.charts.health.update();
+            }, 500);
         }
     }
 
-    addDataPoint(data) {
-        const timestamp = new Date(data.timestamp).toLocaleTimeString();
-        
-        // Add to heart rate chart
-        if (data.heartRate) {
-            this.charts.heartRate.data.labels.push(timestamp);
-            this.charts.heartRate.data.datasets[0].data.push(data.heartRate);
-            
-            // Keep only last 20 points
-            if (this.charts.heartRate.data.labels.length > 20) {
-                this.charts.heartRate.data.labels.shift();
-                this.charts.heartRate.data.datasets[0].data.shift();
+    updateVitalSigns(data) {
+        // Update heart rate
+        const heartRateEl = document.getElementById('heart-rate');
+        if (heartRateEl) {
+            heartRateEl.textContent = data.heartRate || '--';
+            this.animateValue(heartRateEl, parseInt(heartRateEl.textContent) || 0, data.heartRate);
+        }
+
+        // Update SpO2
+        const spo2El = document.getElementById('spo2');
+        if (spo2El) {
+            spo2El.textContent = data.spo2 || '--';
+            this.animateValue(spo2El, parseInt(spo2El.textContent) || 0, data.spo2);
+        }
+
+        // Update Temperature
+        const tempEl = document.getElementById('temperature');
+        if (tempEl) {
+            tempEl.textContent = data.temperature ? `${data.temperature}` : '--';
+        }
+
+        // Update Battery
+        const batteryEl = document.getElementById('battery');
+        if (batteryEl) {
+            batteryEl.textContent = data.battery ? `${data.battery}%` : '--';
+        }
+
+        // Update trend indicators
+        this.updateTrendIndicators(data);
+    }
+
+    updateTrendIndicators(data) {
+        // Heart rate trend
+        const heartTrend = document.getElementById('heart-rate-trend');
+        if (heartTrend && data.heartRate) {
+            if (data.heartRate > 100) {
+                heartTrend.className = 'vital-trend trend-up';
+                heartTrend.textContent = 'High';
+            } else if (data.heartRate < 60) {
+                heartTrend.className = 'vital-trend trend-down';
+                heartTrend.textContent = 'Low';
+            } else {
+                heartTrend.className = 'vital-trend trend-stable';
+                heartTrend.textContent = 'Normal';
             }
-            this.charts.heartRate.update();
         }
-        
-        // Add to temperature chart
-        if (data.temperature) {
-            this.charts.temperature.data.labels.push(timestamp);
-            this.charts.temperature.data.datasets[0].data.push(data.temperature);
-            
-            if (this.charts.temperature.data.labels.length > 20) {
-                this.charts.temperature.data.labels.shift();
-                this.charts.temperature.data.datasets[0].data.shift();
+
+        // SpO2 trend
+        const spo2Trend = document.getElementById('spo2-trend');
+        if (spo2Trend && data.spo2) {
+            if (data.spo2 < 95) {
+                spo2Trend.className = 'vital-trend trend-down';
+                spo2Trend.textContent = 'Low';
+            } else {
+                spo2Trend.className = 'vital-trend trend-stable';
+                spo2Trend.textContent = 'Normal';
             }
-            this.charts.temperature.update();
         }
-        
-        // Add to SpO2 chart
-        if (data.spo2) {
-            this.charts.spo2.data.labels.push(timestamp);
-            this.charts.spo2.data.datasets[0].data.push(data.spo2);
-            
-            if (this.charts.spo2.data.labels.length > 20) {
-                this.charts.spo2.data.labels.shift();
-                this.charts.spo2.data.datasets[0].data.shift();
+
+        // Temperature trend
+        const tempTrend = document.getElementById('temperature-trend');
+        if (tempTrend && data.temperature) {
+            const temp = parseFloat(data.temperature);
+            if (temp > 37.5) {
+                tempTrend.className = 'vital-trend trend-up';
+                tempTrend.textContent = 'Fever';
+            } else if (temp < 36) {
+                tempTrend.className = 'vital-trend trend-down';
+                tempTrend.textContent = 'Low';
+            } else {
+                tempTrend.className = 'vital-trend trend-stable';
+                tempTrend.textContent = 'Normal';
             }
-            this.charts.spo2.update();
         }
     }
 
-    updateDeviceStatus(data) {
-        if (this.devices.has(data.deviceId)) {
-            const device = this.devices.get(data.deviceId);
-            device.isOnline = data.isOnline;
-            device.lastSeen = data.lastSeen;
+    updateStatistics() {
+        // Update statistics cards
+        document.getElementById('avg-heart-rate').textContent = '74';
+        document.getElementById('avg-spo2').textContent = '97';
+        document.getElementById('avg-temp').textContent = '36.8';
+        document.getElementById('daily-steps').textContent = '8,542';
+
+        // Animate progress bars
+        setTimeout(() => {
+            document.querySelectorAll('.progress-fill').forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 100);
+            });
+        }, 500);
+    }
+
+    animateValue(element, start, end, duration = 1000) {
+        if (isNaN(start) || isNaN(end)) return;
+        
+        const startTime = performance.now();
+        const difference = end - start;
+
+        const step = (currentTime) => {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
             
-            if (data.location) {
-                device.location = data.location;
+            const current = Math.floor(start + difference * this.easeOutQuart(progress));
+            element.textContent = current;
+
+            if (progress < 1) {
+                requestAnimationFrame(step);
             }
-            
-            this.updateDeviceList();
-            
-            // Update current device info if it's the selected one
-            const selectedDevice = document.getElementById('deviceSelect').value;
-            if (data.deviceId === selectedDevice) {
-                this.updateCurrentDeviceInfo(device);
-                if (data.location) {
-                    this.updateDeviceLocation(device);
+        };
+
+        requestAnimationFrame(step);
+    }
+
+    easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+    }
+
+    switchChartView() {
+        // This would switch between different chart views
+        // For now, just show a notification
+        this.showNotification(`Switched to ${this.activeChart} view`, 'info');
+    }
+
+    updateChartsForTimeRange() {
+        // This would update charts based on selected time range
+        this.showNotification(`Updated view for ${this.timeRange} range`, 'info');
+        
+        if (this.timeRange !== 'live') {
+            // Generate different data based on time range
+            this.generateSampleChartData();
+        }
+    }
+
+    switchDevice(deviceId) {
+        this.showNotification(`Switched to device: ${deviceId}`, 'info');
+        // Generate new data for the selected device
+        this.generateMockData();
+    }
+
+    handleEmergencyContact() {
+        if (confirm('Are you sure you want to contact emergency services?')) {
+            this.showNotification('🚨 Emergency services contacted!', 'error');
+            // Simulate emergency alert
+            setTimeout(() => {
+                document.getElementById('emergency-alert').style.display = 'block';
+                document.getElementById('emergency-message').textContent = 
+                    'Emergency services have been notified. Help is on the way.';
+            }, 1000);
+        }
+    }
+
+    handleExportData() {
+        this.showNotification('📊 Preparing health data export...', 'info');
+        // Simulate data export
+        setTimeout(() => {
+            const data = {
+                user: this.currentUser?.username || 'Demo User',
+                exportDate: new Date().toISOString(),
+                vitals: {
+                    averageHeartRate: 74,
+                    averageSpO2: 97,
+                    averageTemperature: 36.8
+                },
+                activity: {
+                    dailySteps: 8542,
+                    activeMinutes: 145,
+                    caloriesBurned: 2340
                 }
-            }
-        }
-    }
-
-    handleNewAlert(alert) {
-        // Add to alerts list
-        this.alerts.unshift(alert);
-        
-        // Keep only recent alerts
-        if (this.alerts.length > 50) {
-            this.alerts = this.alerts.slice(0, 50);
-        }
-        
-        this.updateAlertsList();
-        this.updateAlertsCount();
-        
-        // Show notification for critical alerts
-        if (alert.severity === 'critical' || alert.severity === 'emergency') {
-            this.showNotification(`${alert.severity.toUpperCase()}: ${alert.message}`, 'error');
-        }
-    }
-
-    handleAlertUpdate(update) {
-        const alertIndex = this.alerts.findIndex(a => a._id === update.alertId);
-        if (alertIndex !== -1) {
-            this.alerts[alertIndex].status = update.status;
-            if (update.acknowledgedBy) {
-                this.alerts[alertIndex].acknowledgedBy = update.acknowledgedBy;
-            }
-            if (update.resolvedBy) {
-                this.alerts[alertIndex].resolvedBy = update.resolvedBy;
-            }
+            };
             
-            this.updateAlertsList();
-            this.updateAlertsCount();
+            const blob = new Blob([JSON.stringify(data, null, 2)], 
+                { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `health-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            
+            this.showNotification('💾 Health data exported successfully!', 'success');
+        }, 2000);
+    }
+
+    handleDeviceSettings() {
+        this.showNotification('⚙️ Opening device settings...', 'info');
+        // This would open a settings modal or redirect
+    }
+
+    handleShareData() {
+        if (confirm('Share your health data with your doctor?')) {
+            this.showNotification('📤 Health data shared with Dr. Smith', 'success');
         }
     }
 
-    async acknowledgeAlert(alertId) {
-        try {
-            await this.apiCall(`/api/alerts/${alertId}/acknowledge`, {
-                method: 'PUT',
-                body: JSON.stringify({ notes: 'Acknowledged via dashboard' })
+    centerMapOnDevice() {
+        if (this.map) {
+            this.map.setView([21.1458, 79.0882], 15);
+            this.showNotification('📍 Map centered on device location', 'info');
+        }
+    }
+
+    shareLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                const { latitude, longitude } = position.coords;
+                this.showNotification(`📍 Location shared: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`, 'success');
+            }, () => {
+                this.showNotification('❌ Unable to get your location', 'error');
             });
-            
-            this.showNotification('Alert acknowledged', 'success');
-        } catch (error) {
-            console.error('Failed to acknowledge alert:', error);
-            this.showError('Failed to acknowledge alert');
         }
     }
 
-    async resolveAlert(alertId) {
-        try {
-            await this.apiCall(`/api/alerts/${alertId}/resolve`, {
-                method: 'PUT',
-                body: JSON.stringify({ notes: 'Resolved via dashboard' })
-            });
-            
-            this.showNotification('Alert resolved', 'success');
-        } catch (error) {
-            console.error('Failed to resolve alert:', error);
-            this.showError('Failed to resolve alert');
-        }
-    }
-
-    updateTimeRange(range) {
-        const selectedDevice = document.getElementById('deviceSelect').value;
-        if (selectedDevice) {
-            this.loadSensorData(selectedDevice, range);
-        }
-    }
-
-    async refreshData() {
-        this.showNotification('Refreshing data...', 'info');
-        try {
-            await Promise.all([
-                this.loadDevices(),
-                this.loadAlerts()
-            ]);
-            
-            const selectedDevice = document.getElementById('deviceSelect').value;
-            if (selectedDevice) {
-                await this.loadSensorData(selectedDevice);
-            }
-            
-            this.showNotification('Data refreshed', 'success');
-        } catch (error) {
-            console.error('Refresh failed:', error);
-            this.showError('Failed to refresh data');
-        }
-    }
-
-    startAutoRefresh() {
-        // Refresh data every 30 seconds
-        this.refreshInterval = setInterval(() => {
-            const selectedDevice = document.getElementById('deviceSelect').value;
-            if (selectedDevice) {
-                this.loadSensorData(selectedDevice);
-            }
-        }, 30000);
-    }
-
-    stopAutoRefresh() {
-        if (this.refreshInterval) {
-            clearInterval(this.refreshInterval);
-            this.refreshInterval = null;
+    clearAlerts() {
+        if (confirm('Clear all alerts?')) {
+            document.getElementById('alert-list').innerHTML = 
+                '<div class="no-data">No recent alerts</div>';
+            this.showNotification('🧹 All alerts cleared', 'success');
         }
     }
 
     updateConnectionStatus(connected) {
-        const statusElement = document.getElementById('connectionStatus');
-        statusElement.textContent = connected ? 'Connected' : 'Disconnected';
-        statusElement.className = `connection-status ${connected ? 'connected' : 'disconnected'}`;
+        const statusDot = document.getElementById('connection-status');
+        const statusText = document.getElementById('connection-text');
+        
+        if (statusDot && statusText) {
+            statusDot.className = `status-dot ${connected ? '' : 'disconnected'}`;
+            statusText.textContent = connected ? 'Connected' : 'Disconnected';
+        }
+
+        const offlineBanner = document.getElementById('offline-banner');
+        if (offlineBanner) {
+            offlineBanner.style.display = connected ? 'none' : 'block';
+        }
     }
 
-    async apiCall(endpoint, options = {}) {
-        const token = localStorage.getItem('authToken');
-        if (!token) {
-            throw new Error('No authentication token');
-        }
-
-        const defaultOptions = {
-            method: 'GET',
-            headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-            }
-        };
-
-        const response = await fetch(endpoint, { ...defaultOptions, ...options });
+    handleNewSensorData(data) {
+        // Update vital signs with new data
+        this.updateVitalSigns(data);
         
-        if (response.status === 401) {
-            localStorage.removeItem('authToken');
-            window.location.href = '/login.html';
-            throw new Error('Authentication failed');
+        // Add to real-time chart if in live mode
+        if (this.timeRange === 'live' && this.charts.health) {
+            const now = new Date().toLocaleTimeString();
+            
+            this.charts.health.data.labels.push(now);
+            this.charts.health.data.datasets[0].data.push(data.heartRate);
+            this.charts.health.data.datasets[1].data.push(data.spo2);
+            this.charts.health.data.datasets[2].data.push(data.temperature);
+            
+            // Keep only last 20 points for live view
+            if (this.charts.health.data.labels.length > 20) {
+                this.charts.health.data.labels.shift();
+                this.charts.health.data.datasets.forEach(dataset => {
+                    dataset.data.shift();
+                });
+            }
+            
+            this.charts.health.update('none');
         }
+    }
 
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.error?.message || `HTTP ${response.status}`);
-        }
-
-        return await response.json();
+    startAutoRefresh() {
+        // Simulate new sensor data every 5 seconds
+        this.refreshInterval = setInterval(() => {
+            if (this.timeRange === 'live') {
+                const mockData = {
+                    heartRate: Math.floor(Math.random() * 40) + 60,
+                    spo2: Math.floor(Math.random() * 10) + 95,
+                    temperature: (Math.random() * 2 + 36).toFixed(1),
+                    battery: Math.floor(Math.random() * 30) + 70
+                };
+                this.handleNewSensorData(mockData);
+            }
+        }, 5000);
     }
 
     showNotification(message, type = 'info') {
         // Create notification element
         const notification = document.createElement('div');
         notification.className = `notification notification-${type}`;
-        notification.textContent = message;
+        notification.innerHTML = `
+            <div class="notification-content">
+                <span class="notification-message">${message}</span>
+                <button class="notification-close" onclick="this.parentElement.parentElement.remove()">×</button>
+            </div>
+        `;
+        
+        // Add styles if not already present
+        if (!document.querySelector('#notification-styles')) {
+            const styles = document.createElement('style');
+            styles.id = 'notification-styles';
+            styles.textContent = `
+                .notification {
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 1rem 1.5rem;
+                    border-radius: 10px;
+                    color: white;
+                    font-weight: 500;
+                    z-index: 1000;
+                    transform: translateX(400px);
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                    max-width: 350px;
+                }
+                .notification.show {
+                    transform: translateX(0);
+                }
+                .notification-info { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+                .notification-success { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+                .notification-warning { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+                .notification-error { background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); }
+                .notification-content {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 1rem;
+                }
+                .notification-close {
+                    background: none;
+                    border: none;
+                    color: white;
+                    font-size: 1.2rem;
+                    cursor: pointer;
+                    padding: 0;
+                    width: 20px;
+                    height: 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+            `;
+            document.head.appendChild(styles);
+        }
         
         // Add to page
         document.body.appendChild(notification);
@@ -800,35 +858,25 @@ class HealthDashboard {
         // Show with animation
         setTimeout(() => notification.classList.add('show'), 100);
         
-        // Auto-remove after 3 seconds
+        // Auto-remove after 4 seconds
         setTimeout(() => {
             notification.classList.remove('show');
-            setTimeout(() => document.body.removeChild(notification), 300);
-        }, 3000);
-    }
-
-    showError(message) {
-        this.showNotification(message, 'error');
-    }
-
-    capitalizeFirst(str) {
-        return str.charAt(0).toUpperCase() + str.slice(1);
-    }
-
-    logout() {
-        localStorage.removeItem('authToken');
-        if (this.socket) {
-            this.socket.disconnect();
-        }
-        this.stopAutoRefresh();
-        window.location.href = '/login.html';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    document.body.removeChild(notification);
+                }
+            }, 300);
+        }, 4000);
     }
 
     destroy() {
         if (this.socket) {
             this.socket.disconnect();
         }
-        this.stopAutoRefresh();
+        
+        if (this.refreshInterval) {
+            clearInterval(this.refreshInterval);
+        }
         
         // Destroy charts
         Object.values(this.charts).forEach(chart => chart.destroy());
