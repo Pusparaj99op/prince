@@ -44,13 +44,30 @@ const userSchema = new mongoose.Schema({
   // User Role and Permissions
   role: {
     type: String,
-    enum: ['patient', 'caregiver', 'doctor', 'admin'],
+    enum: ['patient', 'caregiver', 'doctor', 'hospital', 'admin'],
     default: 'patient'
   },
   permissions: [{
     type: String,
-    enum: ['read', 'write', 'admin', 'emergency_contact']
+    enum: ['read', 'write', 'admin', 'emergency_contact', 'medical_access', 'patient_management']
   }],
+  
+  // Hospital/Doctor specific information
+  hospitalInfo: {
+    hospitalName: { type: String },
+    department: { type: String },
+    licenseNumber: { type: String },
+    specialization: { type: String },
+    yearsOfExperience: { type: Number },
+    contactNumber: { type: String },
+    address: {
+      street: { type: String },
+      city: { type: String },
+      state: { type: String },
+      zipCode: { type: String },
+      country: { type: String, default: 'India' }
+    }
+  },
   
   // Associated Devices
   devices: [{

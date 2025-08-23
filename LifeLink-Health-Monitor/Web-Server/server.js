@@ -24,6 +24,7 @@ const authRoutes = require('./routes/auth');
 const deviceRoutes = require('./routes/devices');
 const dataRoutes = require('./routes/data');
 const alertRoutes = require('./routes/alerts');
+const monitorRoutes = require('./routes/monitor');
 
 // Import models
 const SensorData = require('./models/SensorData');
@@ -69,11 +70,13 @@ const connectDB = async () => {
     const conn = await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/lifelink-health-monitor', {
       useNewUrlParser: true,
       useUnifiedTopology: true,
+      serverSelectionTimeoutMS: 5000, // 5 seconds
     });
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
-    console.error('Database connection failed:', error);
-    process.exit(1);
+    console.warn('MongoDB connection failed:', error.message);
+    console.log('⚠️  Running in development mode without database persistence');
+    console.log('💡 To enable database features, please start MongoDB service');
   }
 };
 
@@ -85,6 +88,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/devices', authMiddleware, deviceRoutes);
 app.use('/api/data', dataRoutes); // No auth for ESP32 data posting
 app.use('/api/alerts', authMiddleware, alertRoutes);
+app.use('/api/monitor', monitorRoutes); // Public access for monitor data
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -105,12 +109,24 @@ app.get('/login', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
+app.get('/forgot-password', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'forgot-password.html'));
+});
+
 app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
 app.get('/device-setup', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'device-setup.html'));
+});
+
+app.get('/chest-monitor', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'chest-monitor.html'));
+});
+
+app.get('/monitor', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'chest-monitor.html'));
 });
 
 // Socket.io connection handling
@@ -178,13 +194,16 @@ app.use('*', (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-const HOST = process.env.SERVER_HOST || 'localhost';
+const HOST = process.env.SERVER_HOST || '0.0.0.0'; // Listen on all interfaces
 
 server.listen(PORT, HOST, () => {
-  console.log(`🚀 LifeLink Health Monitor Server running on http://${HOST}:${PORT}`);
-  console.log(`📊 Dashboard: http://${HOST}:${PORT}/dashboard`);
-  console.log(`🔐 Login: http://${HOST}:${PORT}/login`);
-  console.log(`⚙️  Device Setup: http://${HOST}:${PORT}/device-setup`);
+  console.log(`🚀 LifeLink Health Monitor Server running on http://192.168.1.101:${PORT}`);
+  console.log(`   (Also accessible via localhost:${PORT} for testing)`);
+  console.log(`📊 Dashboard: http://192.168.1.101:${PORT}/dashboard`);
+  console.log(`🔐 Login: http://192.168.1.101:${PORT}/login`);
+  console.log(`⚙️  Device Setup: http://192.168.1.101:${PORT}/device-setup`);
+  console.log(`💓 Chest Monitor: http://192.168.1.101:${PORT}/chest-monitor`);
+  console.log(`🏥 Monitor API: http://192.168.1.101:${PORT}/api/monitor/status`);
 });
 
 // Graceful shutdown

@@ -16,8 +16,19 @@
                 
                 <div id="loginErrorMessage" class="error-message"></div>
                 
+                <!-- Role Selection -->
                 <div class="input-box">
-                    <input type="text" id="loginUsername" name="username" placeholder="Username" required>
+                    <select id="loginRole" name="role" required>
+                        <option value="">Select Login Type</option>
+                        <option value="patient">Patient Login</option>
+                        <option value="doctor">Doctor Login</option>
+                        <option value="hospital">Hospital Login</option>
+                    </select>
+                    <i class='bx bxs-user-detail'></i>
+                </div>
+                
+                <div class="input-box">
+                    <input type="text" id="loginUsername" name="username" placeholder="Username or Email" required>
                     <i class='bx bxs-user'></i>
                 </div>
                 
@@ -26,14 +37,39 @@
                     <i class='bx bxs-lock-alt'></i>
                 </div>
                 
-                <div class="forgot-link">
-                    <a href="#">Forgot Password?</a>
+                <div class="forgot-link" id="forgotPasswordLink" style="display: none;">
+                    <a href="forgot-password.html" id="forgotPasswordBtn">Forgot Password?</a>
                 </div>
                 
                 <button type="submit" id="loginBtn" class="btn">
                     <span id="loginText">Login</span>
                     <span id="loginSpinner" class="loading" style="display: none;"></span>
                 </button>
+                
+                <!-- Test Credentials Info -->
+                <div class="test-credentials" style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 8px; font-size: 0.9em;">
+                    <h4 style="margin: 0 0 10px 0; color: #495057;">Test Credentials:</h4>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <div>
+                            <strong>Patient:</strong><br>
+                            Username: vinnet_mandanlkar<br>
+                            Password: test123456<br>
+                            <small style="color: #6c757d;">→ Auto-redirects to Chest Monitor</small>
+                        </div>
+                        <div>
+                            <strong>Doctor:</strong><br>
+                            Username: pranay_gajbhiye<br>
+                            Password: doctor123456<br>
+                            <small style="color: #6c757d;">→ Redirects to Dashboard</small>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 10px;">
+                        <a href="?role=patient&username=vinnet_mandanlkar&password=test123456" 
+                           style="display: inline-block; padding: 8px 16px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-decoration: none; border-radius: 20px; font-size: 0.85em; font-weight: 600;">
+                            🩺 Quick Login to Chest Monitor
+                        </a>
+                    </div>
+                </div>
             </form>
         </div>
 
@@ -44,6 +80,17 @@
                 
                 <div id="registerErrorMessage" class="error-message"></div>
                 <div id="registerSuccessMessage" class="success-message"></div>
+                
+                <!-- Role Selection -->
+                <div class="input-box">
+                    <select id="registerRole" name="role" required>
+                        <option value="">Select Account Type</option>
+                        <option value="patient">Patient Account</option>
+                        <option value="doctor">Doctor Account</option>
+                        <option value="hospital">Hospital Account</option>
+                    </select>
+                    <i class='bx bxs-user-detail'></i>
+                </div>
                 
                 <div class="form-row">
                     <div class="input-box">
@@ -66,25 +113,71 @@
                     <i class='bx bxs-envelope'></i>
                 </div>
                 
-                <div class="form-row">
-                    <div class="input-box">
-                        <input type="tel" id="phone" name="phone" placeholder="+91 XXXXX XXXXX" required>
-                        <i class='bx bxs-phone'></i>
+                <div class="input-box">
+                    <input type="tel" id="phone" name="phone" placeholder="+91 XXXXX XXXXX" required>
+                    <i class='bx bxs-phone'></i>
+                </div>
+                
+                <!-- Patient-specific fields -->
+                <div id="patientFields" style="display: none;">
+                    <div class="form-row">
+                        <div class="input-box">
+                            <input type="number" id="age" name="age" placeholder="Age" min="1" max="120">
+                            <i class='bx bxs-calendar'></i>
+                        </div>
+                        <div class="input-box">
+                            <select id="gender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <i class='bx bxs-user-detail'></i>
+                        </div>
                     </div>
-                    <div class="input-box">
-                        <input type="number" id="age" name="age" placeholder="Age" min="1" max="120" required>
-                        <i class='bx bxs-calendar'></i>
+                    
+                    <div class="form-row">
+                        <div class="input-box">
+                            <input type="tel" id="emergencyContact" name="emergencyContact" placeholder="Emergency Contact">
+                            <i class='bx bxs-phone'></i>
+                        </div>
+                        <div class="input-box">
+                            <input type="text" id="emergencyContactName" name="emergencyContactName" placeholder="Emergency Contact Name">
+                            <i class='bx bxs-user'></i>
+                        </div>
                     </div>
                 </div>
                 
-                <div class="input-box">
-                    <select id="gender" name="gender" required>
-                        <option value="">Select Gender</option>
-                        <option value="male">Male</option>
-                        <option value="female">Female</option>
-                        <option value="other">Other</option>
-                    </select>
-                    <i class='bx bxs-user-detail'></i>
+                <!-- Doctor/Hospital-specific fields -->
+                <div id="medicalFields" style="display: none;">
+                    <div class="input-box">
+                        <input type="text" id="hospitalName" name="hospitalName" placeholder="Hospital Name">
+                        <i class='bx bxs-building-house'></i>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="input-box">
+                            <input type="text" id="licenseNumber" name="licenseNumber" placeholder="License Number">
+                            <i class='bx bxs-id-card'></i>
+                        </div>
+                        <div class="input-box">
+                            <input type="text" id="department" name="department" placeholder="Department">
+                            <i class='bx bxs-briefcase'></i>
+                        </div>
+                    </div>
+                    
+                    <div id="doctorSpecificFields" style="display: none;">
+                        <div class="form-row">
+                            <div class="input-box">
+                                <input type="text" id="specialization" name="specialization" placeholder="Specialization">
+                                <i class='bx bxs-book'></i>
+                            </div>
+                            <div class="input-box">
+                                <input type="number" id="yearsOfExperience" name="yearsOfExperience" placeholder="Years of Experience" min="0">
+                                <i class='bx bxs-time'></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="input-box">
@@ -98,17 +191,6 @@
                 <div class="input-box">
                     <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm Password" required>
                     <i class='bx bxs-lock-alt'></i>
-                </div>
-                
-                <div class="form-row">
-                    <div class="input-box">
-                        <input type="tel" id="emergencyContact" name="emergencyContact" placeholder="Emergency Contact" required>
-                        <i class='bx bxs-phone'></i>
-                    </div>
-                    <div class="input-box">
-                        <input type="text" id="emergencyContactName" name="emergencyContactName" placeholder="Emergency Contact Name" required>
-                        <i class='bx bxs-user'></i>
-                    </div>
                 </div>
                 
                 <button type="submit" id="registerBtn" class="btn">
@@ -198,6 +280,15 @@
                 this.registerSpinner = document.getElementById('registerSpinner');
                 this.passwordStrengthBar = document.getElementById('passwordStrengthBar');
                 
+                // Role-based elements
+                this.loginRole = document.getElementById('loginRole');
+                this.registerRole = document.getElementById('registerRole');
+                this.patientFields = document.getElementById('patientFields');
+                this.medicalFields = document.getElementById('medicalFields');
+                this.doctorSpecificFields = document.getElementById('doctorSpecificFields');
+                this.forgotPasswordLink = document.getElementById('forgotPasswordLink');
+                this.forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+                
                 this.init();
             }
 
@@ -208,9 +299,16 @@
                     this.verifyToken(token);
                 }
 
+                // Check for URL parameters and auto-fill form
+                this.handleURLParameters();
+
                 // Form event listeners
                 this.loginForm.addEventListener('submit', (e) => this.handleLogin(e));
                 this.registerForm.addEventListener('submit', (e) => this.handleRegister(e));
+                
+                // Role change event listeners
+                this.loginRole.addEventListener('change', (e) => this.handleLoginRoleChange(e));
+                this.registerRole.addEventListener('change', (e) => this.handleRegisterRoleChange(e));
                 
                 // Password strength checker
                 document.getElementById('password').addEventListener('input', (e) => {
@@ -227,9 +325,102 @@
                     this.formatPhoneNumber(e.target);
                 });
 
-                document.getElementById('emergencyContact').addEventListener('input', (e) => {
-                    this.formatPhoneNumber(e.target);
-                });
+                const emergencyContactInput = document.getElementById('emergencyContact');
+                if (emergencyContactInput) {
+                    emergencyContactInput.addEventListener('input', (e) => {
+                        this.formatPhoneNumber(e.target);
+                    });
+                }
+
+                // Seed test users on page load (development only)
+                this.seedTestUsers();
+            }
+
+            handleURLParameters() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const role = urlParams.get('role');
+                const username = urlParams.get('username');
+                const password = urlParams.get('password');
+
+                if (role && username && password) {
+                    // Auto-fill the login form
+                    document.getElementById('loginRole').value = role;
+                    document.getElementById('loginUsername').value = username;
+                    document.getElementById('loginPassword').value = password;
+                    
+                    // Update forgot password link visibility
+                    this.handleLoginRoleChange({ target: { value: role } });
+                    
+                    // Auto-submit after a short delay
+                    setTimeout(() => {
+                        this.loginForm.dispatchEvent(new Event('submit'));
+                    }, 1000);
+                }
+            }
+
+            handleLoginRoleChange(e) {
+                const role = e.target.value;
+                
+                // Show forgot password link only for patients
+                if (role === 'patient') {
+                    this.forgotPasswordLink.style.display = 'block';
+                } else {
+                    this.forgotPasswordLink.style.display = 'none';
+                }
+            }
+
+            handleRegisterRoleChange(e) {
+                const role = e.target.value;
+                
+                // Hide all role-specific fields first
+                this.patientFields.style.display = 'none';
+                this.medicalFields.style.display = 'none';
+                this.doctorSpecificFields.style.display = 'none';
+                
+                // Show appropriate fields based on role
+                if (role === 'patient') {
+                    this.patientFields.style.display = 'block';
+                    // Make patient fields required
+                    document.getElementById('age').required = true;
+                    document.getElementById('gender').required = true;
+                    document.getElementById('emergencyContact').required = true;
+                    document.getElementById('emergencyContactName').required = true;
+                    // Make medical fields optional
+                    document.getElementById('hospitalName').required = false;
+                    document.getElementById('licenseNumber').required = false;
+                    document.getElementById('specialization').required = false;
+                } else if (role === 'doctor' || role === 'hospital') {
+                    this.medicalFields.style.display = 'block';
+                    // Make medical fields required
+                    document.getElementById('hospitalName').required = true;
+                    document.getElementById('licenseNumber').required = true;
+                    
+                    if (role === 'doctor') {
+                        this.doctorSpecificFields.style.display = 'block';
+                        document.getElementById('specialization').required = true;
+                    } else {
+                        document.getElementById('specialization').required = false;
+                    }
+                    
+                    // Make patient fields optional
+                    document.getElementById('age').required = false;
+                    document.getElementById('gender').required = false;
+                    document.getElementById('emergencyContact').required = false;
+                    document.getElementById('emergencyContactName').required = false;
+                }
+            }
+
+            async seedTestUsers() {
+                try {
+                    await fetch('/api/auth/seed-test-users', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                } catch (error) {
+                    console.log('Test users might already exist or seeding failed');
+                }
             }
 
             async verifyToken(token) {
@@ -258,6 +449,12 @@
                 
                 const username = document.getElementById('loginUsername').value.trim();
                 const password = document.getElementById('loginPassword').value;
+                const role = this.loginRole.value;
+
+                if (!role) {
+                    this.showLoginError('Please select a login type');
+                    return;
+                }
 
                 if (!username || !password) {
                     this.showLoginError('Please enter both username and password');
@@ -273,14 +470,28 @@
                         headers: {
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({ username, password })
+                        body: JSON.stringify({ username, password, role })
                     });
 
                     const data = await response.json();
 
                     if (response.ok) {
+                        // Verify the user role matches the selected login type
+                        if (data.user.role !== role) {
+                            this.showLoginError(`Invalid login type. This account is registered as ${data.user.role}`);
+                            return;
+                        }
+                        
                         localStorage.setItem('authToken', data.token);
-                        window.location.href = 'dashboard.html';
+                        localStorage.setItem('userRole', data.user.role);
+                        localStorage.setItem('userName', data.user.username);
+                        
+                        // Special redirect for patient vinnet_mandanlkar to chest monitor
+                        if (data.user.username === 'vinnet_mandanlkar' && data.user.role === 'patient') {
+                            window.location.href = 'chest-monitor.html';
+                        } else {
+                            window.location.href = 'dashboard.html';
+                        }
                     } else {
                         this.showLoginError(data.error?.message || 'Login failed');
                     }
@@ -307,25 +518,43 @@
                 this.hideRegisterMessages();
 
                 try {
+                    const registrationData = {
+                        username: userData.username,
+                        password: userData.password,
+                        email: userData.email,
+                        firstName: userData.firstName,
+                        lastName: userData.lastName,
+                        phone: userData.phone,
+                        role: userData.role
+                    };
+
+                    // Add role-specific data
+                    if (userData.role === 'patient') {
+                        registrationData.age = parseInt(userData.age);
+                        registrationData.gender = userData.gender;
+                        registrationData.emergencyContact = {
+                            name: userData.emergencyContactName,
+                            phone: userData.emergencyContact
+                        };
+                    } else if (userData.role === 'doctor' || userData.role === 'hospital') {
+                        registrationData.hospitalInfo = {
+                            hospitalName: userData.hospitalName,
+                            department: userData.department,
+                            licenseNumber: userData.licenseNumber
+                        };
+                        
+                        if (userData.role === 'doctor') {
+                            registrationData.hospitalInfo.specialization = userData.specialization;
+                            registrationData.hospitalInfo.yearsOfExperience = userData.yearsOfExperience ? parseInt(userData.yearsOfExperience) : 0;
+                        }
+                    }
+
                     const response = await fetch('/api/auth/register', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
                         },
-                        body: JSON.stringify({
-                            username: userData.username,
-                            password: userData.password,
-                            email: userData.email,
-                            firstName: userData.firstName,
-                            lastName: userData.lastName,
-                            phone: userData.phone,
-                            age: parseInt(userData.age),
-                            gender: userData.gender,
-                            emergencyContact: {
-                                name: userData.emergencyContactName,
-                                phone: userData.emergencyContact
-                            }
-                        })
+                        body: JSON.stringify(registrationData)
                     });
 
                     const data = await response.json();
@@ -334,6 +563,7 @@
                         this.showRegisterSuccess('Account created successfully! Switching to login...');
                         this.registerForm.reset();
                         this.passwordStrengthBar.style.width = '0%';
+                        this.handleRegisterRoleChange({ target: { value: '' } }); // Reset role-specific fields
                         
                         setTimeout(() => {
                             container.classList.remove('active');
@@ -342,6 +572,9 @@
                         
                     } else {
                         this.showRegisterError(data.error?.message || 'Registration failed');
+                        if (data.error?.details) {
+                            console.error('Validation errors:', data.error.details);
+                        }
                     }
 
                 } catch (error) {
@@ -405,10 +638,41 @@
             }
 
             validateRegisterForm(userData) {
-                const requiredFields = ['firstName', 'lastName', 'email', 'phone', 'age', 'gender', 'username', 'password', 'confirmPassword', 'emergencyContact', 'emergencyContactName'];
-                for (const field of requiredFields) {
+                // Common required fields
+                const commonFields = ['firstName', 'lastName', 'email', 'phone', 'username', 'password', 'confirmPassword', 'role'];
+                for (const field of commonFields) {
                     if (!userData[field] || userData[field].trim() === '') {
                         this.showRegisterError(`Please fill in the ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`);
+                        return false;
+                    }
+                }
+
+                // Role-specific validation
+                if (userData.role === 'patient') {
+                    const patientFields = ['age', 'gender', 'emergencyContact', 'emergencyContactName'];
+                    for (const field of patientFields) {
+                        if (!userData[field] || userData[field].trim() === '') {
+                            this.showRegisterError(`Please fill in the ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`);
+                            return false;
+                        }
+                    }
+                    
+                    const age = parseInt(userData.age);
+                    if (age < 1 || age > 120) {
+                        this.showRegisterError('Please enter a valid age');
+                        return false;
+                    }
+                } else if (userData.role === 'doctor' || userData.role === 'hospital') {
+                    const medicalFields = ['hospitalName', 'licenseNumber'];
+                    for (const field of medicalFields) {
+                        if (!userData[field] || userData[field].trim() === '') {
+                            this.showRegisterError(`Please fill in the ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`);
+                            return false;
+                        }
+                    }
+                    
+                    if (userData.role === 'doctor' && (!userData.specialization || userData.specialization.trim() === '')) {
+                        this.showRegisterError('Please enter your specialization');
                         return false;
                     }
                 }
@@ -435,14 +699,9 @@
                     return false;
                 }
 
-                if (!phoneRegex.test(userData.emergencyContact)) {
+                // Validate emergency contact for patients
+                if (userData.role === 'patient' && userData.emergencyContact && !phoneRegex.test(userData.emergencyContact)) {
                     this.showRegisterError('Please enter a valid emergency contact number');
-                    return false;
-                }
-
-                const age = parseInt(userData.age);
-                if (age < 1 || age > 120) {
-                    this.showRegisterError('Please enter a valid age');
                     return false;
                 }
 

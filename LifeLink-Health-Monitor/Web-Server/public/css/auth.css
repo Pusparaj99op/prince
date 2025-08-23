@@ -362,6 +362,50 @@ form{ width: 100%; }
     background: linear-gradient(90deg, #42a5f5, #2196f3); 
 }
 
+.test-credentials {
+    margin-top: 20px;
+    padding: 15px;
+    background: linear-gradient(135deg, #e8f4fd, #f0f8ff);
+    border: 2px solid #3498db;
+    border-radius: 12px;
+    font-size: 0.9em;
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.1);
+}
+
+.test-credentials h4 {
+    margin: 0 0 10px 0;
+    color: #2c3e50;
+    text-align: center;
+    font-size: 1em;
+    font-weight: 600;
+}
+
+.test-credentials > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.test-credentials > div > div {
+    flex: 1;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid rgba(52, 152, 219, 0.2);
+}
+
+.test-credentials strong {
+    color: #2980b9;
+    display: block;
+    margin-bottom: 5px;
+    font-size: 0.95em;
+}
+
+.test-credentials br + strong {
+    margin-top: 8px;
+}
+
 .form-box h1 {
     margin-bottom: clamp(15px, 3vw, 25px);
     color: #2c3e50;
@@ -441,6 +485,15 @@ form{ width: 100%; }
 
     .input-box {
         margin: 12px 0;
+    }
+
+    .test-credentials > div {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .test-credentials h4 {
+        font-size: 0.9em;
     }
 
     .toggle-panel h1{
