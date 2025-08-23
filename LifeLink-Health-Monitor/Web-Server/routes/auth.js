@@ -27,9 +27,7 @@ const registerValidation = [
   
   body('password')
     .isLength({ min: 6 })
-    .withMessage('Password must be at least 6 characters long')
-    .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)
-    .withMessage('Password must contain at least one uppercase letter, one lowercase letter, and one number'),
+    .withMessage('Password must be at least 6 characters long'),
   
   body('firstName')
     .trim()
@@ -43,15 +41,32 @@ const registerValidation = [
   
   body('phone')
     .optional()
-    .isMobilePhone('any')
-    .withMessage('Please provide a valid phone number')
+    .matches(/^\+91\d{10}$/)
+    .withMessage('Please provide a valid phone number in format +91XXXXXXXXXX'),
+  
+  body('age')
+    .isInt({ min: 1, max: 120 })
+    .withMessage('Age must be between 1 and 120'),
+    
+  body('gender')
+    .isIn(['male', 'female', 'other'])
+    .withMessage('Gender must be male, female, or other'),
+    
+  body('emergencyContact.phone')
+    .matches(/^\+91\d{10}$/)
+    .withMessage('Emergency contact phone must be in format +91XXXXXXXXXX'),
+    
+  body('emergencyContact.name')
+    .trim()
+    .isLength({ min: 1, max: 100 })
+    .withMessage('Emergency contact name is required')
 ];
 
 const loginValidation = [
-  body('email')
-    .isEmail()
-    .normalizeEmail()
-    .withMessage('Please provide a valid email'),
+  body('username')
+    .trim()
+    .notEmpty()
+    .withMessage('Username or email is required'),
   
   body('password')
     .notEmpty()
@@ -75,7 +90,7 @@ router.post('/register', registrationLimiter, registerValidation, async (req, re
       });
     }
 
-    const { username, email, password, firstName, lastName, phone, role = 'patient' } = req.body;
+    const { username, email, password, firstName, lastName, phone, age, gender, emergencyContact, role = 'patient' } = req.body;
 
     // Check if user already exists
     const existingUser = await User.findOne({
@@ -101,7 +116,15 @@ router.post('/register', registrationLimiter, registerValidation, async (req, re
       profile: {
         firstName,
         lastName,
-        phone
+        phone,
+        dateOfBirth: age ? new Date(new Date().getFullYear() - age, 0, 1) : undefined,
+        gender
+      },
+      medicalInfo: {
+        emergencyContact: {
+          name: emergencyContact?.name,
+          phone: emergencyContact?.phone
+        }
       },
       role: ['patient', 'caregiver', 'doctor'].includes(role) ? role : 'patient'
     });
@@ -166,14 +189,20 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       });
     }
 
-    const { email, password, rememberMe = false } = req.body;
+    const { username, password, rememberMe = false } = req.body;
 
-    // Find user
-    const user = await User.findOne({ email });
+    // Find user by username or email
+    const user = await User.findOne({
+      $or: [
+        { username: username },
+        { email: username }
+      ]
+    });
+    
     if (!user) {
       return res.status(401).json({
         error: {
-          message: 'Invalid email or password',
+          message: 'Invalid username/email or password',
           status: 401
         }
       });
@@ -207,7 +236,7 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       
       return res.status(401).json({
         error: {
-          message: 'Invalid email or password',
+          message: 'Invalid username/email or password',
           status: 401
         }
       });
@@ -257,6 +286,67 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       error: {
         message: 'Server error during login',
         status: 500
+      }
+    });
+  }
+});
+
+// @route   GET /api/auth/verify
+// @desc    Verify JWT token
+// @access  Private
+router.get('/verify', async (req, res) => {
+  try {
+    const token = req.header('Authorization')?.replace('Bearer ', '');
+
+    if (!token) {
+      return res.status(401).json({
+        error: {
+          message: 'No token provided',
+          status: 401
+        }
+      });
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id).select('-password');
+
+    if (!user || !user.status.isActive) {
+      return res.status(401).json({
+        error: {
+          message: 'Invalid token or inactive user',
+          status: 401
+        }
+      });
+    }
+
+    res.json({
+      valid: true,
+      user: {
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        firstName: user.profile.firstName,
+        lastName: user.profile.lastName,
+        role: user.role,
+        isVerified: user.status.isVerified
+      }
+    });
+
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({
+        error: {
+          message: 'Token expired',
+          status: 401
+        }
+      });
+    }
+
+    console.error('Token verification error:', error);
+    res.status(401).json({
+      error: {
+        message: 'Invalid token',
+        status: 401
       }
     });
   }
