@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Setup - LifeLink Health Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            --danger-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --info-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            
+            --text-primary: #2c3e50;
+            --text-secondary: #6c7a86;
+            --text-light: #95a5a6;
+            --surface: #ffffff;
+            --surface-light: rgba(255, 255, 255, 0.95);
+            --surface-hover: rgba(255, 255, 255, 0.1);
+            
+            --border-radius: 16px;
+            --border-radius-lg: 24px;
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.16);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            z-index: -1;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-20px, -10px) rotate(1deg); }
+            66% { transform: translate(20px, 10px) rotate(-1deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .header {
+            background: var(--surface-light);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1.5rem 2rem;
+            margin: 2rem 2rem 0;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-md);
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo span {
+            margin-left: 0.75rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        .setup-container {
+            background: var(--surface-light);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: clamp(2rem, 5vw, 4rem);
+            text-align: center;
+        }
+
+        .setup-header {
+            margin-bottom: 3rem;
+            animation: slideInLeft 0.8s ease-out 0.4s both;
+        }
+
+        .setup-header h1 {
+            font-size: clamp(2.5rem, 6vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .setup-header p {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .setup-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+            animation: slideInRight 0.8s ease-out 0.6s both;
+        }
+
+        .step-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-gradient);
+            transition: var(--transition);
+        }
+
+        .step-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .step-card:hover::before {
+            left: 0;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto 1.5rem;
+        }
+
+        .step-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .step-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .device-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 3rem 0;
+            animation: fadeIn 0.8s ease-out 0.8s both;
+        }
+
+        .device-info h3 {
+            color: var(--text-primary);
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .device-specs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .spec-item {
+            background: var(--surface);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .spec-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .spec-value {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .wifi-setup {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%);
+            border: 1px solid rgba(79, 172, 254, 0.3);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: left;
+            animation: slideInLeft 0.8s ease-out 1s both;
+        }
+
+        .wifi-setup h3 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .wifi-steps {
+            display: grid;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .wifi-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 8px;
+        }
+
+        .wifi-step-number {
+            width: 30px;
+            height: 30px;
+            background: var(--success-gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .wifi-step-content {
+            flex: 1;
+        }
+
+        .wifi-step-content h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .wifi-step-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+            overflow-x: auto;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+            animation: fadeIn 0.8s ease-out 1.2s both;
+        }
+
+        .btn {
+            padding: clamp(0.875rem, 2vw, 1.125rem) clamp(1.5rem, 4vw, 2.5rem);
+            border: none;
+            border-radius: clamp(8px, 1.5vw, 12px);
+            font-size: clamp(1rem, 2vw, 1.125rem);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            min-width: clamp(140px, 20vw, 180px);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: var(--transition);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: #667eea;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: rgba(102, 126, 234, 0.6);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status-searching {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.2) 0%, rgba(255, 235, 59, 0.2) 100%);
+            color: #f57f17;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .status-found {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.2) 0%, rgba(129, 199, 132, 0.2) 100%);
+            color: #2e7d32;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                margin: 1rem 1rem 0;
+                padding: 1rem 1.5rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .setup-container {
+                padding: 2rem 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                min-width: unset;
+            }
+
+            .device-specs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                margin: 0.5rem 0.5rem 0;
+                padding: 1rem;
+            }
+
+            .container {
+                margin: 1rem auto;
+                padding: 0 0.5rem;
+            }
+
+            .setup-steps {
+                gap: 1rem;
+            }
+
+            .step-card {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                🩺 <span>LifeLink Device Setup</span>
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">🏠 Home</a>
+                <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+                <a href="login.html" class="nav-link">🔐 Login</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="setup-container">
+            <!-- Header Section -->
+            <div class="setup-header">
+                <h1>ESP32 Device Setup</h1>
+                <p>Follow these steps to configure your LifeLink health monitoring device and connect it to your WiFi network for real-time health monitoring.</p>
+            </div>
+
+            <!-- Setup Steps -->
+            <div class="setup-steps">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Power On Device</h3>
+                    <p>Connect your ESP32 LifeLink device to power using the USB-C cable. The device will automatically start in setup mode if not configured.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Connect to Setup WiFi</h3>
+                    <p>Look for "LifeLink-Setup" WiFi network in your device's WiFi settings and connect using the password provided with your device.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Access Setup Portal</h3>
+                    <p>Open your web browser and navigate to 192.168.4.1 to access the device configuration portal and enter your settings.</p>
+                </div>
+
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Complete Configuration</h3>
+                    <p>Fill in your personal information, WiFi credentials, and health monitoring preferences. Your device will restart and connect to your network.</p>
+                </div>
+            </div>
+
+            <!-- Device Information -->
+            <div class="device-info">
+                <h3>📱 ESP32 Device Specifications</h3>
+                <div class="device-specs">
+                    <div class="spec-item">
+                        <div class="spec-label">Microcontroller</div>
+                        <div class="spec-value">ESP32-WROOM-32 Dual Core</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Connectivity</div>
+                        <div class="spec-value">WiFi 802.11 b/g/n, Bluetooth 4.2</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Sensors</div>
+                        <div class="spec-value">MAX30102, DS18B20, MPU6050, BMP280</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Display</div>
+                        <div class="spec-value">0.96" OLED Display (128x64)</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Battery</div>
+                        <div class="spec-value">3.7V Li-Po with USB-C charging</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-label">Monitoring</div>
+                        <div class="spec-value">Heart Rate, SpO2, Temperature, Fall Detection</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WiFi Setup Instructions -->
+            <div class="wifi-setup">
+                <h3>📶 WiFi Configuration Steps</h3>
+                <div class="wifi-steps">
+                    <div class="wifi-step">
+                        <div class="wifi-step-number">1</div>
+                        <div class="wifi-step-content">
+                            <h4>Search for Setup Network</h4>
+                            <p>When the device is powered on for the first time, it creates a WiFi access point:</p>
+                            <div class="code-block">
+Network Name: LifeLink-Setup-[DeviceID]
+Password: lifelink2024</div>
+                        </div>
+                    </div>
+
+                    <div class="wifi-step">
+                        <div class="wifi-step-number">2</div>
+                        <div class="wifi-step-content">
+                            <h4>Connect and Configure</h4>
+                            <p>After connecting to the setup network, your browser should automatically open the setup page. If not, navigate to:</p>
+                            <div class="code-block">http://192.168.4.1</div>
+                        </div>
+                    </div>
+
+                    <div class="wifi-step">
+                        <div class="wifi-step-number">3</div>
+                        <div class="wifi-step-content">
+                            <h4>Enter Configuration Details</h4>
+                            <p>Fill in all required fields including your home WiFi credentials, personal information, and health monitoring preferences. The device will save these settings and restart.</p>
+                        </div>
+                    </div>
+
+                    <div class="wifi-step">
+                        <div class="wifi-step-number">4</div>
+                        <div class="wifi-step-content">
+                            <h4>Verify Connection</h4>
+                            <p>Once configured, the device will connect to your home WiFi and appear in your dashboard. You can monitor the connection status on the device's OLED display.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Device Search Section -->
+            <div class="device-info" id="device-search">
+                <h3>🔍 Search for Devices</h3>
+                <p>Click the button below to search for LifeLink devices on your network:</p>
+                <div style="margin: 1.5rem 0;">
+                    <div class="status-indicator status-searching" id="search-status" style="display: none;">
+                        <span class="loading"></span>
+                        <span>Searching for devices...</span>
+                    </div>
+                </div>
+                <div id="found-devices" style="margin-top: 1rem;"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="actions">
+                <button class="btn btn-primary" onclick="searchDevices()">
+                    <i class='bx bx-search'></i> Search for Devices
+                </button>
+                <a href="dashboard.html" class="btn btn-secondary">
+                    <i class='bx bx-tachometer'></i> Go to Dashboard
+                </a>
+                <a href="index.html" class="btn btn-secondary">
+                    <i class='bx bx-home'></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class DeviceSetup {
+            constructor() {
+                this.searchInProgress = false;
+                this.foundDevices = [];
+                this.init();
+            }
+
+            init() {
+                console.log('🔧 Device Setup initialized');
+                // Auto-search for devices on page load
+                setTimeout(() => {
+                    this.searchDevices();
+                }, 2000);
+            }
+
+            async searchDevices() {
+                if (this.searchInProgress) return;
+
+                this.searchInProgress = true;
+                const searchStatus = document.getElementById('search-status');
+                const foundDevicesContainer = document.getElementById('found-devices');
+
+                // Show searching status
+                searchStatus.style.display = 'flex';
+                searchStatus.className = 'status-indicator status-searching';
+                searchStatus.innerHTML = `
+                    <span class="loading"></span>
+                    <span>Searching for LifeLink devices...</span>
+                `;
+
+                foundDevicesContainer.innerHTML = '';
+
+                try {
+                    // Simulate device search (in real implementation, this would scan network)
+                    await this.simulateDeviceSearch();
+
+                    // Show results
+                    if (this.foundDevices.length > 0) {
+                        searchStatus.className = 'status-indicator status-found';
+                        searchStatus.innerHTML = `
+                            <i class='bx bx-check'></i>
+                            <span>Found ${this.foundDevices.length} device(s)</span>
+                        `;
+
+                        this.displayFoundDevices();
+                    } else {
+                        searchStatus.style.display = 'none';
+                        foundDevicesContainer.innerHTML = `
+                            <div style="padding: 1rem; text-align: center; color: var(--text-secondary);">
+                                <i class='bx bx-info-circle' style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                                <p>No LifeLink devices found on your network.</p>
+                                <p style="font-size: 0.9rem; margin-top: 0.5rem;">Make sure your device is powered on and connected to the same WiFi network.</p>
+                            </div>
+                        `;
+                    }
+
+                } catch (error) {
+                    console.error('Device search error:', error);
+                    searchStatus.style.display = 'none';
+                    foundDevicesContainer.innerHTML = `
+                        <div style="padding: 1rem; text-align: center; color: #d32f2f;">
+                            <i class='bx bx-error' style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                            <p>Error searching for devices. Please try again.</p>
+                        </div>
+                    `;
+                } finally {
+                    this.searchInProgress = false;
+                }
+            }
+
+            async simulateDeviceSearch() {
+                // Simulate network scanning delay
+                await new Promise(resolve => setTimeout(resolve, 3000));
+
+                // Generate mock devices for demonstration
+                this.foundDevices = [
+                    {
+                        id: 'ESP32-001',
+                        name: 'LifeLink Chest Monitor',
+                        ip: '192.168.1.101',
+                        status: 'online',
+                        batteryLevel: 85,
+                        lastSeen: new Date().toLocaleString()
+                    },
+                    {
+                        id: 'ESP32-002',
+                        name: 'LifeLink Wrist Monitor',
+                        ip: '192.168.1.102',
+                        status: 'setup',
+                        batteryLevel: 92,
+                        lastSeen: new Date().toLocaleString()
+                    }
+                ];
+            }
+
+            displayFoundDevices() {
+                const container = document.getElementById('found-devices');
+                
+                container.innerHTML = this.foundDevices.map(device => `
+                    <div class="spec-item" style="margin-bottom: 1rem; border: 1px solid rgba(102, 126, 234, 0.2); border-radius: 8px;">
+                        <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.5rem;">
+                            <div class="spec-label" style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class='bx bx-devices' style="color: #667eea;"></i>
+                                ${device.name}
+                            </div>
+                            <div class="status-indicator ${device.status === 'online' ? 'status-found' : 'status-searching'}" style="font-size: 0.8rem; padding: 0.25rem 0.75rem;">
+                                ${device.status === 'online' ? '🟢 Online' : '🔧 Setup Mode'}
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.85rem;">
+                            <div><strong>Device ID:</strong> ${device.id}</div>
+                            <div><strong>IP Address:</strong> ${device.ip}</div>
+                            <div><strong>Battery:</strong> ${device.batteryLevel}%</div>
+                            <div><strong>Last Seen:</strong> ${device.lastSeen}</div>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" style="min-width: auto; padding: 0.5rem 1rem; font-size: 0.9rem;" onclick="deviceSetup.configureDevice('${device.id}')">
+                                <i class='bx bx-cog'></i> Configure Device
+                            </button>
+                            <button class="btn btn-secondary" style="min-width: auto; padding: 0.5rem 1rem; font-size: 0.9rem; margin-left: 0.5rem;" onclick="window.open('http://${device.ip}', '_blank')">
+                                <i class='bx bx-link-external'></i> Open Setup Page
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            configureDevice(deviceId) {
+                const device = this.foundDevices.find(d => d.id === deviceId);
+                if (device) {
+                    if (device.status === 'setup') {
+                        // Open device setup page
+                        window.open(`http://${device.ip}`, '_blank');
+                    } else {
+                        // Device already configured
+                        this.showNotification(
+                            '✅ Device Already Configured',
+                            `${device.name} is already configured and online. You can monitor it from the dashboard.`,
+                            'success'
+                        );
+                        
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 2000);
+                    }
+                }
+            }
+
+            showNotification(title, message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <div style="padding: 1rem 1.5rem; border-radius: 12px; color: white; font-weight: 500; max-width: 400px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); backdrop-filter: blur(10px);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                            <strong>${title}</strong>
+                            <button onclick="this.parentElement.parentElement.parentElement.remove()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; opacity: 0.7; margin-left: 1rem;">×</button>
+                        </div>
+                        <div style="font-size: 0.9rem; line-height: 1.4; opacity: 0.95;">${message}</div>
+                    </div>
+                `;
+                
+                // Add styles
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 1000;
+                    transform: translateX(450px);
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                `;
+
+                if (type === 'success') {
+                    notification.firstElementChild.style.background = 'linear-gradient(135deg, rgba(76, 175, 80, 0.95) 0%, rgba(129, 199, 132, 0.95) 100%)';
+                } else if (type === 'warning') {
+                    notification.firstElementChild.style.background = 'linear-gradient(135deg, rgba(255, 152, 0, 0.95) 0%, rgba(255, 193, 7, 0.95) 100%)';
+                } else if (type === 'error') {
+                    notification.firstElementChild.style.background = 'linear-gradient(135deg, rgba(244, 67, 54, 0.95) 0%, rgba(233, 30, 99, 0.95) 100%)';
+                } else {
+                    notification.firstElementChild.style.background = 'linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%)';
+                }
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(0)';
+                }, 100);
+                
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(450px)';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            document.body.removeChild(notification);
+                        }
+                    }, 300);
+                }, 5000);
+            }
+        }
+
+        // Global functions for button clicks
+        function searchDevices() {
+            if (window.deviceSetup) {
+                window.deviceSetup.searchDevices();
+            }
+        }
+
+        // Initialize device setup
+        document.addEventListener('DOMContentLoaded', () => {
+            window.deviceSetup = new DeviceSetup();
+        });
+
+        // Add service worker for offline capability
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(err => {
+                console.log('Service worker registration failed:', err);
+            });
+        }
+    </script>
+</body>
+</html>

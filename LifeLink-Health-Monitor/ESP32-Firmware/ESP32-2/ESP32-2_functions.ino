@@ -1,9 +1,10 @@
 // Continuation of ESP32-2 firmware functions
 
-bool sendGSMCommand(String command, String expectedResponse, unsigned long timeout) {
+bool ICACHE_FLASH_ATTR sendGSMCommand(String command, String expectedResponse, unsigned long timeout) {
   gsmSerial.println(command);
   
   String response = "";
+  response.reserve(128); // Reserve memory to avoid fragmentation
   unsigned long startTime = millis();
   
   while (millis() - startTime < timeout) {
@@ -14,12 +15,16 @@ bool sendGSMCommand(String command, String expectedResponse, unsigned long timeo
       if (response.indexOf(expectedResponse) != -1) {
         return true;
       }
+      
+      // Limit response size to save memory
+      if (response.length() > 100) {
+        response = response.substring(50);
+      }
     }
     delay(10);
   }
   
-  Serial.println("GSM Command failed: " + command);
-  Serial.println("Response: " + response);
+  Serial.println(F("GSM Command failed"));
   return false;
 }
 
@@ -153,91 +158,89 @@ void handleWiFiConnection(unsigned long currentTime) {
   }
 }
 
-void sendDataToServer() {
+void ICACHE_FLASH_ATTR sendDataToServer() {
   if (!systemStatus.wifiConnected) return;
   
   Serial.println(F("Sending location data to server..."));
   
-  // Create JSON payload
-  DynamicJsonDocument doc(1024);
+  // Create JSON payload - reduced size to save memory
+  DynamicJsonDocument doc(384);
   
-  doc["deviceId"] = config.deviceId;
-  doc["deviceName"] = config.deviceName;
-  doc["timestamp"] = locationData.timestamp;
+  doc[F("deviceId")] = config.deviceId;
+  doc[F("deviceName")] = config.deviceName;
+  doc[F("timestamp")] = locationData.timestamp;
   
-  // Location data
+  // Location data (only if valid)
   if (locationData.valid) {
-    doc["location"]["latitude"] = locationData.latitude;
-    doc["location"]["longitude"] = locationData.longitude;
-    doc["location"]["altitude"] = locationData.altitude;
-    doc["location"]["accuracy"] = locationData.hdop;
-    doc["location"]["speed"] = locationData.speed;
-    doc["location"]["heading"] = locationData.heading;
+    JsonObject location = doc.createNestedObject(F("location"));
+    location[F("lat")] = locationData.latitude;
+    location[F("lon")] = locationData.longitude;
+    location[F("alt")] = locationData.altitude;
+    location[F("spd")] = locationData.speed;
   }
   
-  // Device status
-  doc["device"]["batteryLevel"] = systemStatus.batteryLevel;
-  doc["device"]["batteryVoltage"] = systemStatus.batteryVoltage;
-  doc["device"]["signalStrength"] = systemStatus.wifiRSSI;
-  doc["device"]["connectionType"] = "wifi";
-  doc["device"]["uptime"] = systemStatus.uptime / 1000;
-  doc["device"]["freeMemory"] = systemStatus.freeHeap;
+  // Essential device status only
+  JsonObject device = doc.createNestedObject(F("device"));
+  device[F("battery")] = systemStatus.batteryLevel;
+  device[F("signal")] = systemStatus.wifiRSSI;
+  device[F("uptime")] = systemStatus.uptime / 1000;
   
   // GPS status
-  doc["gps"]["satellites"] = locationData.satellites;
-  doc["gps"]["hdop"] = locationData.hdop;
-  doc["gps"]["valid"] = locationData.valid;
+  if (locationData.valid) {
+    device[F("sats")] = locationData.satellites;
+    device[F("hdop")] = locationData.hdop;
+  }
   
-  // System status
-  doc["systemStatus"]["gsmConnected"] = systemStatus.gsmConnected;
-  doc["systemStatus"]["sdCardMounted"] = systemStatus.sdCardMounted;
-  doc["systemStatus"]["emergencyMode"] = systemStatus.emergencyMode;
-  
-  // Metadata
-  doc["metadata"]["firmwareVersion"] = FIRMWARE_VERSION;
-  doc["metadata"]["deviceType"] = DEVICE_TYPE;
+  // Emergency flag
+  if (systemStatus.emergencyMode) {
+    doc[F("emergency")] = true;
+  }
   
   String jsonString;
   serializeJson(doc, jsonString);
   
   // Send HTTP POST request
-  http.begin(config.serverURL + "/api/data/sensor");
-  http.addHeader("Content-Type", "application/json");
-  http.addHeader("X-API-Key", config.apiKey);
-  http.addHeader("X-Device-ID", config.deviceId);
+  http.begin(config.serverURL + F("/api/data/sensor"));
+  http.addHeader(F("Content-Type"), F("application/json"));
+  http.addHeader(F("X-API-Key"), config.apiKey);
+  http.addHeader(F("X-Device-ID"), config.deviceId);
   
   int httpResponseCode = http.POST(jsonString);
   
   if (httpResponseCode > 0) {
-    String response = http.getString();
-    Serial.println("Server response: " + String(httpResponseCode));
+    Serial.print(F("Server response: "));
+    Serial.println(httpResponseCode);
     systemStatus.serverReachable = true;
   } else {
-    Serial.println("Error sending data: " + String(httpResponseCode));
+    Serial.print(F("Error sending data: "));
+    Serial.println(httpResponseCode);
     systemStatus.serverReachable = false;
   }
   
   http.end();
 }
 
-void sendDataViaGSM() {
+void ICACHE_FLASH_ATTR sendDataViaGSM() {
   if (!systemStatus.gsmConnected) return;
   
   Serial.println(F("Sending data via GSM..."));
   
   // Initialize GPRS connection
   if (initializeGPRSConnection()) {
-    // Create simplified JSON payload for GSM transmission
-    DynamicJsonDocument doc(512);
+    // Create minimal JSON payload for GSM transmission
+    DynamicJsonDocument doc(256);
     
-    doc["deviceId"] = config.deviceId;
-    doc["timestamp"] = locationData.timestamp;
-    doc["battery"] = systemStatus.batteryLevel;
+    doc[F("id")] = config.deviceId;
+    doc[F("ts")] = locationData.timestamp;
+    doc[F("bat")] = systemStatus.batteryLevel;
     
     if (locationData.valid) {
-      doc["lat"] = locationData.latitude;
-      doc["lon"] = locationData.longitude;
-      doc["emergency"] = systemStatus.emergencyMode;
+      doc[F("lat")] = locationData.latitude;
+      doc[F("lon")] = locationData.longitude;
+    }
+    
+    if (systemStatus.emergencyMode) {
+      doc[F("emg")] = 1;
     }
     
     String jsonString;
@@ -313,19 +316,20 @@ void sendHTTPPostViaGSM(String jsonData) {
   sendGSMCommand("AT+CIPCLOSE", "OK", 5000);
 }
 
-void sendEmergencyAlert(String message) {
+void ICACHE_FLASH_ATTR sendEmergencyAlert(String message) {
   Serial.println(F("Sending emergency alert to server..."));
   
-  DynamicJsonDocument doc(512);
-  doc["deviceId"] = config.deviceId;
-  doc["type"] = "emergency_alert";
-  doc["message"] = message;
-  doc["timestamp"] = timeClient.getEpochTime();
-  doc["priority"] = "critical";
+  DynamicJsonDocument doc(256);
+  doc[F("deviceId")] = config.deviceId;
+  doc[F("type")] = F("emergency_alert");
+  doc[F("message")] = message;
+  doc[F("timestamp")] = timeClient.getEpochTime();
+  doc[F("priority")] = F("critical");
   
   if (locationData.valid) {
-    doc["location"]["latitude"] = locationData.latitude;
-    doc["location"]["longitude"] = locationData.longitude;
+    JsonObject location = doc.createNestedObject(F("location"));
+    location[F("latitude")] = locationData.latitude;
+    location[F("longitude")] = locationData.longitude;
   }
   
   String jsonString;
@@ -333,13 +337,14 @@ void sendEmergencyAlert(String message) {
   
   // Send via available connection
   if (systemStatus.wifiConnected) {
-    http.begin(config.serverURL + "/api/alerts");
-    http.addHeader("Content-Type", "application/json");
-    http.addHeader("X-API-Key", config.apiKey);
-    http.addHeader("X-Device-ID", config.deviceId);
+    http.begin(config.serverURL + F("/api/alerts"));
+    http.addHeader(F("Content-Type"), F("application/json"));
+    http.addHeader(F("X-API-Key"), config.apiKey);
+    http.addHeader(F("X-Device-ID"), config.deviceId);
     
     int httpResponseCode = http.POST(jsonString);
-    Serial.println("Emergency alert response: " + String(httpResponseCode));
+    Serial.print(F("Emergency alert response: "));
+    Serial.println(httpResponseCode);
     http.end();
   }
 }
@@ -468,17 +473,17 @@ void handleBluetoothCommands() {
   }
 }
 
-void sendBluetoothStatus() {
-  DynamicJsonDocument doc(1024);
+void ICACHE_FLASH_ATTR sendBluetoothStatus() {
+  DynamicJsonDocument doc(256);
   
-  doc["deviceId"] = config.deviceId;
-  doc["uptime"] = systemStatus.uptime / 1000;
-  doc["battery"] = systemStatus.batteryLevel;
-  doc["wifi"] = systemStatus.wifiConnected;
-  doc["gsm"] = systemStatus.gsmConnected;
-  doc["gps"] = systemStatus.gpsConnected;
-  doc["emergency"] = systemStatus.emergencyMode;
-  doc["freeHeap"] = systemStatus.freeHeap;
+  doc[F("id")] = config.deviceId;
+  doc[F("up")] = systemStatus.uptime / 1000;
+  doc[F("bat")] = systemStatus.batteryLevel;
+  doc[F("wifi")] = systemStatus.wifiConnected;
+  doc[F("gsm")] = systemStatus.gsmConnected;
+  doc[F("gps")] = systemStatus.gpsConnected;
+  doc[F("emg")] = systemStatus.emergencyMode;
+  doc[F("mem")] = systemStatus.freeHeap;
   
   String jsonString;
   serializeJson(doc, jsonString);

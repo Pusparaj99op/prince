@@ -4,7 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LifeLink Health Monitor - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            --danger-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --info-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            
+            --text-primary: #2c3e50;
+            --text-secondary: #6c7a86;
+            --text-light: #95a5a6;
+            --surface: #ffffff;
+            --surface-light: rgba(255, 255, 255, 0.95);
+            --surface-hover: rgba(255, 255, 255, 0.1);
+            
+            --border-radius: 16px;
+            --border-radius-lg: 24px;
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 16px 64px rgba(0, 0, 0, 0.16);
+            
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -12,65 +38,179 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--primary-gradient);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            z-index: -1;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-20px, -10px) rotate(1deg); }
+            66% { transform: translate(20px, 10px) rotate(-1deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200px 0; }
+            100% { background-position: 200px 0; }
+        }
+
+        @keyframes heartbeat {
+            0%, 28%, 35%, 100% { transform: scale(1); }
+            14%, 21% { transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
         }
 
         .hero-container {
             text-align: center;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 3rem;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            max-width: 600px;
-            width: 90%;
+            background: var(--surface-light);
+            padding: clamp(2rem, 5vw, 4rem);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            max-width: min(90vw, 800px);
+            width: 100%;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeIn 0.8s ease-out;
         }
 
         .logo {
-            font-size: 3rem;
-            color: #667eea;
-            margin-bottom: 1rem;
+            font-size: clamp(3rem, 8vw, 4rem);
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(102, 126, 234, 0.3));
         }
 
         .hero-container h1 {
-            color: #333;
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-size: clamp(2rem, 6vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: slideInLeft 0.8s ease-out 0.2s both;
         }
 
-        .hero-container p {
-            color: #666;
-            font-size: 1.2rem;
-            margin-bottom: 2rem;
-            line-height: 1.6;
+        .hero-container > p {
+            color: var(--text-secondary);
+            font-size: clamp(1rem, 2.5vw, 1.3rem);
+            font-weight: 400;
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+            animation: slideInRight 0.8s ease-out 0.4s both;
         }
 
         .features {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
             gap: 1.5rem;
-            margin: 2rem 0;
+            margin: 3rem 0;
+            animation: fadeIn 0.8s ease-out 0.6s both;
         }
 
         .feature {
-            background: #f8f9fa;
-            padding: 1.5rem;
-            border-radius: 10px;
-            border-left: 4px solid #667eea;
+            background: var(--surface);
+            padding: 2rem 1.5rem;
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: slideInLeft 0.6s ease-out calc(0.8s + var(--delay, 0s)) both;
+        }
+
+        .feature:nth-child(1) { --delay: 0.1s; }
+        .feature:nth-child(2) { --delay: 0.2s; }
+        .feature:nth-child(3) { --delay: 0.3s; }
+        .feature:nth-child(4) { --delay: 0.4s; }
+
+        .feature::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-gradient);
+            transition: var(--transition);
+        }
+
+        .feature:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .feature:hover::before {
+            left: 0;
         }
 
         .feature h3 {
-            color: #333;
-            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-size: clamp(1.1rem, 2vw, 1.3rem);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .feature p {
-            color: #666;
-            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-size: clamp(0.9rem, 1.8vw, 1rem);
+            font-weight: 400;
+            line-height: 1.6;
             margin: 0;
         }
 
@@ -78,102 +218,324 @@
             display: flex;
             gap: 1rem;
             justify-content: center;
-            margin-top: 2rem;
+            margin-top: 2.5rem;
             flex-wrap: wrap;
+            animation: fadeIn 0.8s ease-out 1s both;
         }
 
         .btn {
-            padding: 1rem 2rem;
+            padding: clamp(0.875rem, 2vw, 1.125rem) clamp(1.5rem, 4vw, 2.5rem);
             border: none;
-            border-radius: 8px;
-            font-size: 1.1rem;
+            border-radius: clamp(8px, 1.5vw, 12px);
+            font-size: clamp(1rem, 2vw, 1.125rem);
+            font-weight: 600;
             cursor: pointer;
             text-decoration: none;
-            display: inline-block;
-            transition: all 0.3s;
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+            min-width: clamp(140px, 20vw, 180px);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: var(--transition);
+        }
+
+        .btn:hover::before {
+            left: 100%;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--primary-gradient);
             color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
         }
 
         .btn-secondary {
-            background: transparent;
+            background: var(--surface);
             color: #667eea;
-            border: 2px solid #667eea;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            box-shadow: var(--shadow-sm);
         }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        .btn-secondary:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: rgba(102, 126, 234, 0.6);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
         }
 
         .status {
-            background: #e8f5e8;
-            border: 1px solid #4caf50;
-            border-radius: 8px;
-            padding: 1rem;
-            margin: 2rem 0;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(129, 199, 132, 0.1) 100%);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin: 2.5rem 0;
+            position: relative;
+            overflow: hidden;
+            animation: slideInLeft 0.8s ease-out 0.8s both;
+        }
+
+        .status::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--success-gradient);
         }
 
         .status h4 {
             color: #2e7d32;
-            margin-bottom: 0.5rem;
+            font-size: clamp(1rem, 2vw, 1.125rem);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .status p {
             color: #388e3c;
+            font-size: clamp(0.9rem, 1.8vw, 1rem);
+            font-weight: 400;
             margin: 0;
-            font-size: 0.9rem;
+            line-height: 1.6;
         }
 
         .educational-note {
-            background: #fff3cd;
-            border: 1px solid #ffc107;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-top: 2rem;
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 235, 59, 0.1) 100%);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-top: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            animation: slideInRight 0.8s ease-out 1.2s both;
+        }
+
+        .educational-note::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--warning-gradient);
         }
 
         .educational-note h4 {
-            color: #856404;
-            margin-bottom: 0.5rem;
+            color: #f57f17;
+            font-size: clamp(1rem, 2vw, 1.125rem);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .educational-note p {
-            color: #856404;
+            color: #f9a825;
+            font-size: clamp(0.9rem, 1.8vw, 1rem);
+            font-weight: 400;
             margin: 0;
-            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .quick-access {
+            background: linear-gradient(135deg, rgba(103, 58, 183, 0.1) 0%, rgba(156, 39, 176, 0.1) 100%);
+            border: 1px solid rgba(103, 58, 183, 0.3);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .quick-access h4 {
+            color: #673ab7;
+            font-size: clamp(1rem, 2vw, 1.125rem);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-access p {
+            color: #7b1fa2;
+            font-size: clamp(0.9rem, 1.8vw, 1rem);
+            margin: 0 0 1rem 0;
+            line-height: 1.6;
+        }
+
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200px 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero-container {
+                padding: clamp(1.5rem, 4vw, 3rem);
+            }
+            
+            .features {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+                gap: 1.25rem;
+            }
         }
 
         @media (max-width: 768px) {
-            .hero-container {
-                padding: 2rem;
+            body::before {
+                animation: none;
             }
             
-            .hero-container h1 {
-                font-size: 2rem;
+            .hero-container {
+                margin: 1rem;
+                border-radius: var(--border-radius);
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                margin: 2rem 0;
             }
             
             .cta-buttons {
                 flex-direction: column;
+                gap: 0.75rem;
             }
             
             .btn {
                 width: 100%;
+                min-width: unset;
+            }
+            
+            .feature {
+                padding: 1.5rem 1.25rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-container {
+                padding: 1.5rem 1rem;
+                margin: 0.5rem;
+            }
+            
+            .logo {
+                margin-bottom: 1rem;
+            }
+            
+            .status, 
+            .educational-note,
+            .quick-access {
+                padding: 1.25rem 1rem;
+                margin: 1.5rem 0;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .hero-container {
+                padding: 1.25rem 0.75rem;
+            }
+            
+            .feature {
+                padding: 1.25rem 1rem;
+            }
+            
+            .btn {
+                padding: 0.875rem 1.5rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-primary: #f1f3f4;
+                --text-secondary: #c5c7ca;
+                --text-light: #9aa0a6;
+                --surface: rgba(30, 30, 30, 0.95);
+                --surface-light: rgba(40, 40, 40, 0.95);
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white !important;
+            }
+            
+            .hero-container {
+                box-shadow: none !important;
+                border: 1px solid #ddd;
+            }
+            
+            .btn {
+                display: none;
+            }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus styles for better accessibility */
+        .btn:focus,
+        .btn:focus-visible {
+            outline: 3px solid rgba(102, 126, 234, 0.5);
+            outline-offset: 2px;
+        }
+
+        /* High contrast mode */
+        @media (prefers-contrast: high) {
+            .feature {
+                border: 2px solid var(--text-primary);
+            }
+            
+            .status {
+                border: 2px solid #2e7d32;
+            }
+            
+            .educational-note {
+                border: 2px solid #f57f17;
             }
         }
     </style>
 </head>
 <body>
     <div class="hero-container">
-        <div class="logo">🏥</div>
+        <div class="logo">🩺</div>
         <h1>LifeLink Health Monitor</h1>
         <p>Advanced IoT-based health monitoring system for real-time patient care and emergency response</p>
         
-        <div class="status">
+        <div class="status" id="system-status">
             <h4>🟢 System Status: Operational</h4>
             <p>Web server running successfully. Ready for device connections and monitoring.</p>
         </div>
@@ -181,76 +543,400 @@
         <div class="features">
             <div class="feature">
                 <h3>🩺 Real-time Monitoring</h3>
-                <p>Track heart rate, temperature, SpO2, and detect falls in real-time</p>
+                <p>Track heart rate, temperature, SpO2, and detect falls in real-time with advanced ESP32 sensors</p>
             </div>
             <div class="feature">
-                <h3>📱 Web Dashboard</h3>
-                <p>Interactive charts, live data visualization, and device management</p>
+                <h3>📱 Interactive Dashboard</h3>
+                <p>Beautiful web dashboard with live charts, data visualization, and comprehensive device management</p>
             </div>
             <div class="feature">
-                <h3>🚨 Emergency Alerts</h3>
-                <p>Automatic SMS notifications and emergency response system</p>
+                <h3>🚨 Emergency Response</h3>
+                <p>Automatic SMS notifications, emergency alerts, and instant communication with healthcare providers</p>
             </div>
             <div class="feature">
                 <h3>📍 Location Tracking</h3>
-                <p>GPS-based location monitoring for emergency situations</p>
+                <p>GPS-based location monitoring for emergency situations with interactive maps and tracking</p>
             </div>
         </div>
 
         <div class="cta-buttons">
-            <a href="/login.html" class="btn btn-primary">Login to Dashboard</a>
-            <a href="/register.html" class="btn btn-secondary">Create Account</a>
+            <a href="login.html" class="btn btn-primary">
+                <span>🔐</span> Login to Dashboard
+            </a>
+            <a href="register.html" class="btn btn-secondary">
+                <span>✨</span> Create Account
+            </a>
         </div>
 
         <div class="educational-note">
-            <h4>📚 Educational Project</h4>
-            <p>This system is developed for educational purposes as part of YCCE hackathon. It demonstrates IoT integration, real-time monitoring, and emergency response systems.</p>
+            <h4>📚 Educational Innovation</h4>
+            <p>This advanced system is developed for educational purposes as part of YCCE hackathon. It demonstrates cutting-edge IoT integration, real-time health monitoring, emergency response systems, and modern web technologies.</p>
         </div>
     </div>
 
     <script>
-        // Check if user is already logged in
-        const token = localStorage.getItem('authToken');
-        if (token) {
-            // Add quick access to dashboard
-            const dashboardBtn = document.createElement('a');
-            dashboardBtn.href = '/dashboard.html';
-            dashboardBtn.className = 'btn btn-primary';
-            dashboardBtn.textContent = '📊 Go to Dashboard';
-            dashboardBtn.style.marginTop = '1rem';
-            
-            const ctaButtons = document.querySelector('.cta-buttons');
-            ctaButtons.innerHTML = '';
-            ctaButtons.appendChild(dashboardBtn);
-            
-            // Update status
-            const status = document.querySelector('.status');
-            status.innerHTML = `
-                <h4>🟢 Welcome Back!</h4>
-                <p>You are logged in. Access your dashboard to monitor your devices.</p>
-            `;
-        }
+        // Enhanced system initialization
+        class LifeLinkSystem {
+            constructor() {
+                this.isInitialized = false;
+                this.systemHealthy = true;
+                this.init();
+            }
 
-        // Simple system status check
-        function checkSystemStatus() {
-            fetch('/api/health')
-                .then(response => response.ok ? 'healthy' : 'error')
-                .catch(() => 'error')
-                .then(status => {
-                    if (status === 'error') {
-                        const statusDiv = document.querySelector('.status');
-                        statusDiv.innerHTML = `
-                            <h4 style="color: #d32f2f;">⚠️ Database Connection Issue</h4>
-                            <p style="color: #d32f2f;">MongoDB is not running. Please install and start MongoDB to enable full functionality.</p>
-                        `;
-                        statusDiv.style.background = '#ffebee';
-                        statusDiv.style.borderColor = '#f44336';
+            async init() {
+                try {
+                    // Check for existing authentication
+                    await this.checkExistingAuth();
+                    
+                    // Perform system health check
+                    await this.performSystemCheck();
+                    
+                    // Initialize UI enhancements
+                    this.initializeAnimations();
+                    this.initializeInteractivity();
+                    
+                    this.isInitialized = true;
+                    console.log('🩺 LifeLink System initialized successfully');
+                } catch (error) {
+                    console.error('System initialization error:', error);
+                    this.handleSystemError(error);
+                }
+            }
+
+            async checkExistingAuth() {
+                const token = localStorage.getItem('authToken');
+                if (token) {
+                    try {
+                        const response = await fetch('/api/auth/verify', {
+                            method: 'GET',
+                            headers: {
+                                'Authorization': `Bearer ${token}`,
+                                'Content-Type': 'application/json'
+                            }
+                        });
+
+                        if (response.ok) {
+                            const userData = await response.json();
+                            this.displayWelcomeBack(userData);
+                        } else {
+                            localStorage.removeItem('authToken');
+                        }
+                    } catch (error) {
+                        console.log('Auth check failed, continuing as guest');
+                    }
+                }
+            }
+
+            displayWelcomeBack(userData) {
+                // Create welcome back section
+                const welcomeSection = document.createElement('div');
+                welcomeSection.className = 'quick-access';
+                welcomeSection.innerHTML = `
+                    <h4>👋 Welcome Back${userData.user?.firstName ? ', ' + userData.user.firstName : ''}!</h4>
+                    <p>You are logged in and ready to monitor your health devices. Access your personalized dashboard to view real-time data and manage your LifeLink devices.</p>
+                `;
+
+                // Update CTA buttons
+                const ctaButtons = document.querySelector('.cta-buttons');
+                ctaButtons.innerHTML = `
+                    <a href="dashboard.html" class="btn btn-primary">
+                        <span>📊</span> Go to Dashboard
+                    </a>
+                    <a href="javascript:void(0)" onclick="lifeLink.logout()" class="btn btn-secondary">
+                        <span>🔓</span> Logout
+                    </a>
+                `;
+
+                // Insert welcome section before CTA buttons
+                ctaButtons.parentNode.insertBefore(welcomeSection, ctaButtons);
+
+                // Update status
+                const status = document.getElementById('system-status');
+                status.innerHTML = `
+                    <h4>🟢 Welcome Back - System Ready!</h4>
+                    <p>You are logged in and connected. Your health monitoring dashboard is ready for use.</p>
+                `;
+            }
+
+            async performSystemCheck() {
+                try {
+                    const response = await fetch('/api/health', {
+                        method: 'GET',
+                        timeout: 5000
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const healthData = await response.json();
+                    this.systemHealthy = true;
+                    this.updateSystemStatus('healthy', healthData);
+                } catch (error) {
+                    this.systemHealthy = false;
+                    this.updateSystemStatus('error', { error: error.message });
+                }
+            }
+
+            updateSystemStatus(status, data) {
+                const statusDiv = document.getElementById('system-status');
+                
+                if (status === 'healthy') {
+                    statusDiv.innerHTML = `
+                        <h4>🟢 System Status: Fully Operational</h4>
+                        <p>All systems running smoothly. Database connected, API endpoints active, and ready for device connections.</p>
+                    `;
+                    statusDiv.style.background = 'linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(129, 199, 132, 0.1) 100%)';
+                    statusDiv.style.borderColor = 'rgba(76, 175, 80, 0.3)';
+                } else {
+                    statusDiv.innerHTML = `
+                        <h4 style="color: #d32f2f;">⚠️ System Check: Partial Service</h4>
+                        <p style="color: #d32f2f;">Some services may be limited. Please ensure MongoDB is running for full functionality. Web server is operational for basic features.</p>
+                    `;
+                    statusDiv.style.background = 'linear-gradient(135deg, rgba(255, 152, 0, 0.1) 0%, rgba(255, 193, 7, 0.1) 100%)';
+                    statusDiv.style.borderColor = 'rgba(255, 152, 0, 0.3)';
+                }
+            }
+
+            initializeAnimations() {
+                // Staggered animation for features
+                const features = document.querySelectorAll('.feature');
+                features.forEach((feature, index) => {
+                    feature.style.animationDelay = `${0.8 + (index * 0.1)}s`;
+                });
+
+                // Add hover effects
+                features.forEach(feature => {
+                    feature.addEventListener('mouseenter', () => {
+                        feature.style.transform = 'translateY(-8px) scale(1.02)';
+                    });
+
+                    feature.addEventListener('mouseleave', () => {
+                        feature.style.transform = 'translateY(0) scale(1)';
+                    });
+                });
+            }
+
+            initializeInteractivity() {
+                // Add click analytics (for demo purposes)
+                document.querySelectorAll('.btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const btnText = e.target.textContent.trim();
+                        console.log(`🔗 Button clicked: ${btnText}`);
+                        
+                        // Add click animation
+                        e.target.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            e.target.style.transform = '';
+                        }, 150);
+                    });
+                });
+
+                // Add feature card interactions
+                document.querySelectorAll('.feature').forEach((feature, index) => {
+                    feature.addEventListener('click', () => {
+                        this.showFeatureDetails(index);
+                    });
+                });
+
+                // Add keyboard navigation
+                this.addKeyboardNavigation();
+            }
+
+            showFeatureDetails(index) {
+                const features = [
+                    {
+                        title: "Real-time Health Monitoring",
+                        details: "Advanced ESP32-based sensors continuously monitor vital signs including heart rate (60-200 BPM), blood oxygen saturation (SpO2), body temperature, and motion for fall detection. Data is processed in real-time with machine learning algorithms for accurate health assessment."
+                    },
+                    {
+                        title: "Interactive Web Dashboard",
+                        details: "Modern responsive web interface featuring Chart.js visualizations, real-time data streaming via Socket.io, device management, health trends analysis, and customizable alerts. Supports multiple devices and historical data analysis."
+                    },
+                    {
+                        title: "Emergency Response System",
+                        details: "Automated emergency detection triggers immediate SMS notifications to emergency contacts and healthcare providers. Includes GPS location sharing, emergency button, and integration with local emergency services."
+                    },
+                    {
+                        title: "Location & Tracking",
+                        details: "GPS-enabled location tracking with interactive Leaflet maps, geofencing for safety zones, location history, and emergency location broadcasting for rapid response during critical situations."
+                    }
+                ];
+
+                const feature = features[index];
+                this.showNotification(
+                    `🔍 ${feature.title}`,
+                    feature.details,
+                    'info',
+                    8000
+                );
+            }
+
+            addKeyboardNavigation() {
+                document.addEventListener('keydown', (e) => {
+                    // Alt + D for Dashboard
+                    if (e.altKey && e.key === 'd') {
+                        e.preventDefault();
+                        const dashboardBtn = document.querySelector('a[href="dashboard.html"], a[href="login.html"]');
+                        if (dashboardBtn) dashboardBtn.click();
+                    }
+                    
+                    // Alt + R for Register
+                    if (e.altKey && e.key === 'r') {
+                        e.preventDefault();
+                        const registerBtn = document.querySelector('a[href="register.html"]');
+                        if (registerBtn) registerBtn.click();
                     }
                 });
+            }
+
+            logout() {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('authToken');
+                    this.showNotification('✅ Logged out successfully', 'You have been logged out safely.', 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                }
+            }
+
+            showNotification(title, message, type = 'info', duration = 5000) {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.innerHTML = `
+                    <div class="notification-content">
+                        <div class="notification-header">
+                            <strong>${title}</strong>
+                            <button class="notification-close" onclick="this.parentElement.parentElement.parentElement.remove()">×</button>
+                        </div>
+                        <div class="notification-message">${message}</div>
+                    </div>
+                `;
+                
+                // Add notification styles
+                this.addNotificationStyles();
+                
+                // Add to page
+                document.body.appendChild(notification);
+                
+                // Show with animation
+                setTimeout(() => notification.classList.add('show'), 100);
+                
+                // Auto-remove
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.classList.remove('show');
+                        setTimeout(() => {
+                            if (notification.parentNode) {
+                                document.body.removeChild(notification);
+                            }
+                        }, 300);
+                    }
+                }, duration);
+            }
+
+            addNotificationStyles() {
+                if (document.querySelector('#notification-styles')) return;
+                
+                const styles = document.createElement('style');
+                styles.id = 'notification-styles';
+                styles.textContent = `
+                    .notification {
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        max-width: 400px;
+                        padding: 1rem 1.5rem;
+                        border-radius: 12px;
+                        color: white;
+                        font-weight: 500;
+                        z-index: 1000;
+                        transform: translateX(450px);
+                        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                        backdrop-filter: blur(10px);
+                    }
+                    .notification.show {
+                        transform: translateX(0);
+                    }
+                    .notification-info { 
+                        background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%); 
+                    }
+                    .notification-success { 
+                        background: linear-gradient(135deg, rgba(76, 175, 80, 0.95) 0%, rgba(129, 199, 132, 0.95) 100%); 
+                    }
+                    .notification-warning { 
+                        background: linear-gradient(135deg, rgba(255, 152, 0, 0.95) 0%, rgba(255, 193, 7, 0.95) 100%); 
+                    }
+                    .notification-error { 
+                        background: linear-gradient(135deg, rgba(244, 67, 54, 0.95) 0%, rgba(233, 30, 99, 0.95) 100%); 
+                    }
+                    .notification-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-start;
+                        margin-bottom: 0.5rem;
+                    }
+                    .notification-close {
+                        background: none;
+                        border: none;
+                        color: white;
+                        font-size: 1.5rem;
+                        cursor: pointer;
+                        padding: 0;
+                        margin-left: 1rem;
+                        opacity: 0.7;
+                        transition: opacity 0.2s;
+                    }
+                    .notification-close:hover {
+                        opacity: 1;
+                    }
+                    .notification-message {
+                        font-size: 0.9rem;
+                        line-height: 1.4;
+                        opacity: 0.95;
+                    }
+                    @media (max-width: 480px) {
+                        .notification {
+                            right: 10px;
+                            left: 10px;
+                            max-width: none;
+                            transform: translateY(-100px);
+                        }
+                        .notification.show {
+                            transform: translateY(0);
+                        }
+                    }
+                `;
+                document.head.appendChild(styles);
+            }
+
+            handleSystemError(error) {
+                this.showNotification(
+                    '⚠️ System Error',
+                    `There was an issue initializing the system: ${error.message}. Some features may be limited.`,
+                    'warning',
+                    7000
+                );
+            }
         }
 
-        // Check status on page load
-        checkSystemStatus();
+        // Initialize the system
+        const lifeLink = new LifeLinkSystem();
+
+        // Add service worker for offline capability
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(err => {
+                console.log('Service worker registration failed:', err);
+            });
+        }
+
+        // Add performance monitoring
+        window.addEventListener('load', () => {
+            const loadTime = performance.now();
+            console.log(`📊 Page loaded in ${Math.round(loadTime)}ms`);
+        });
     </script>
 </body>
 </html>

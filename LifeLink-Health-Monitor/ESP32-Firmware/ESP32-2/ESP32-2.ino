@@ -26,6 +26,19 @@
 #include <NTPClient.h>
 #include <esp_sleep.h>
 
+// Include memory optimization settings
+#include "memory_optimization.h"
+
+// Compiler optimizations for IRAM usage
+#if defined(ESP32)
+  #define ICACHE_FLASH_ATTR IRAM_ATTR
+#endif
+
+// Reduce ArduinoJson memory usage
+#define ARDUINOJSON_USE_LONG_LONG 0
+#define ARDUINOJSON_USE_DOUBLE 0
+#define ARDUINOJSON_DEFAULT_NESTING_LIMIT 6
+
 // Version Information
 #define FIRMWARE_VERSION "1.0.0"
 #define DEVICE_TYPE "ESP32-2"
@@ -51,14 +64,14 @@
 #define GSM_BAUD 9600
 #define SERIAL_BAUD 115200
 
-// Timing Constants
-#define GPS_READ_INTERVAL 10000      // 10 seconds
-#define SERVER_UPDATE_INTERVAL 30000 // 30 seconds
-#define GSM_CHECK_INTERVAL 60000     // 1 minute
-#define BATTERY_CHECK_INTERVAL 30000 // 30 seconds
+// Timing Constants (reduced for memory optimization)
+#define GPS_READ_INTERVAL 15000      // 15 seconds (was 10)
+#define SERVER_UPDATE_INTERVAL 60000 // 60 seconds (was 30)
+#define GSM_CHECK_INTERVAL 120000    // 2 minutes (was 1)
+#define BATTERY_CHECK_INTERVAL 60000 // 60 seconds (was 30)
 #define EMERGENCY_BUTTON_PRESS_TIME 3000 // 3 seconds
-#define MAX_GPS_WAIT_TIME 60000      // 1 minute
-#define GSM_INIT_TIMEOUT 30000       // 30 seconds
+#define MAX_GPS_WAIT_TIME 30000      // 30 seconds (was 60)
+#define GSM_INIT_TIMEOUT 20000       // 20 seconds (was 30)
 #define WIFI_RETRY_INTERVAL 300000   // 5 minutes
 
 // GPS and GSM Objects
@@ -146,7 +159,7 @@ String currentDate = "";
 
 void setup() {
   Serial.begin(SERIAL_BAUD);
-  Serial.println(F("=== LifeLink Health Monitor ESP32-2 Starting ==="));
+  Serial.println(F("=== LifeLink ESP32-2 Starting ==="));
   Serial.println(F("Firmware Version: " FIRMWARE_VERSION));
   
   // Initialize preferences
@@ -167,21 +180,21 @@ void setup() {
   // Load configuration
   loadConfiguration();
   
-  // Initialize components
-  initializeGPS();
-  initializeGSM();
-  initializeSDCard();
-  initializeBluetooth();
+  // Initialize components (conditional based on config)
+  if (config.gpsEnabled) initializeGPS();
+  if (config.gsmEnabled) initializeGSM();
+  if (config.sdCardEnabled) initializeSDCard();
+  if (config.bluetoothEnabled) initializeBluetooth();
   initializeWiFi();
   
   // Initialize system status
   systemStatus.emergencyMode = false;
   systemStatus.uptime = millis();
   
-  Serial.println(F("=== ESP32-2 Initialization Complete ==="));
+  Serial.println(F("=== ESP32-2 Ready ==="));
   
   // Flash status LED to indicate ready
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 3; i++) {
     digitalWrite(STATUS_LED_PIN, HIGH);
     delay(200);
     digitalWrite(STATUS_LED_PIN, LOW);
@@ -194,12 +207,11 @@ void loop() {
   
   // Update system uptime
   systemStatus.uptime = currentTime;
-  systemStatus.freeHeap = ESP.getFreeHeap();
   
-  // Handle emergency button
+  // Handle emergency button (highest priority)
   handleEmergencyButton(currentTime);
   
-  // Check battery level
+  // Check battery level periodically
   if (currentTime - lastBatteryCheck >= BATTERY_CHECK_INTERVAL) {
     checkBatteryLevel();
     lastBatteryCheck = currentTime;
@@ -214,49 +226,52 @@ void loop() {
   // WiFi connection management
   handleWiFiConnection(currentTime);
   
-  // Send data to server
+  // Send data to server (reduced frequency to save memory)
   if (currentTime - lastServerUpdate >= SERVER_UPDATE_INTERVAL) {
     if (systemStatus.wifiConnected) {
       sendDataToServer();
-    } else if (systemStatus.gsmConnected) {
+    } else if (systemStatus.gsmConnected && config.gsmEnabled) {
       sendDataViaGSM();
     }
     lastServerUpdate = currentTime;
   }
   
-  // GSM management
-  if (currentTime - lastGSMCheck >= GSM_CHECK_INTERVAL) {
+  // GSM management (only if enabled)
+  if (config.gsmEnabled && currentTime - lastGSMCheck >= GSM_CHECK_INTERVAL) {
     if (!systemStatus.wifiConnected) {
       checkGSMConnection();
     }
     lastGSMCheck = currentTime;
   }
   
-  // Log data to SD card
-  if (systemStatus.sdCardMounted) {
+  // Log data to SD card (only if mounted)
+  if (systemStatus.sdCardMounted && config.sdCardEnabled) {
     logDataToSDCard();
   }
   
-  // Status LED heartbeat
-  digitalWrite(STATUS_LED_PIN, (currentTime / 1000) % 2);
+  // Status LED heartbeat (simple)
+  digitalWrite(STATUS_LED_PIN, (currentTime / 2000) % 2);
   
-  // Handle Bluetooth commands
-  handleBluetoothCommands();
+  // Handle Bluetooth commands (only if enabled)
+  if (config.bluetoothEnabled) {
+    handleBluetoothCommands();
+  }
   
   // Emergency mode handling
   if (systemStatus.emergencyMode) {
     handleEmergencyMode();
   }
   
-  // Power management - enter light sleep if inactive
-  if (!systemStatus.emergencyMode && (currentTime % 60000 < 100)) {
-    enterLightSleep(1000); // 1 second light sleep
+  // Update free heap less frequently to save processing
+  if (currentTime % 10000 < 100) {
+    systemStatus.freeHeap = ESP.getFreeHeap();
   }
   
-  delay(100);
+  // Increased delay to reduce CPU load and memory fragmentation
+  delay(500);
 }
 
-void loadConfiguration() {
+void ICACHE_FLASH_ATTR loadConfiguration() {
   Serial.println(F("Loading configuration..."));
   
   // Load basic config
@@ -302,7 +317,7 @@ void loadConfiguration() {
   Serial.println("Configured: " + String(config.isConfigured ? "Yes" : "No"));
 }
 
-void saveConfiguration() {
+void ICACHE_FLASH_ATTR saveConfiguration() {
   Serial.println(F("Saving configuration..."));
   
   preferences.putString("deviceName", config.deviceName);
