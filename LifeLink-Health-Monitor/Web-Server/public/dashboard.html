@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink Health Monitor - Dashboard</title>
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --border-color: #dee2e6;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .logo span {
+            margin-left: 0.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+        }
+
+        .status-dot.disconnected {
+            background-color: var(--danger-color);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+        }
+
+        .dashboard-content {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .device-selector {
+            margin-bottom: 2rem;
+        }
+
+        .device-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .device-tab {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .device-tab.active {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        .device-tab:hover:not(.active) {
+            background: var(--light-color);
+        }
+
+        .vital-signs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .vital-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--secondary-color);
+            transition: transform 0.2s ease;
+        }
+
+        .vital-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .vital-card.warning {
+            border-left-color: var(--warning-color);
+        }
+
+        .vital-card.danger {
+            border-left-color: var(--danger-color);
+        }
+
+        .vital-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .vital-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .vital-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .vital-trend {
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .trend-up {
+            color: var(--danger-color);
+        }
+
+        .trend-down {
+            color: var(--success-color);
+        }
+
+        .trend-stable {
+            color: var(--info-color);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        .alert-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 0.5rem;
+            border-left: 4px solid var(--info-color);
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+        }
+
+        .alert-item:hover {
+            transform: translateX(4px);
+        }
+
+        .alert-item.warning {
+            border-left-color: var(--warning-color);
+            background: #fffbf5;
+        }
+
+        .alert-item.critical {
+            border-left-color: var(--danger-color);
+            background: #fff5f5;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-title {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .alert-time {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .alert-message {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .device-status {
+            padding: 1rem;
+        }
+
+        .status-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .status-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .status-value {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .map-container {
+            height: 300px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .time-filter {
+            display: flex;
+            gap: 0.25rem;
+            background: var(--light-color);
+            padding: 0.25rem;
+            border-radius: var(--border-radius);
+        }
+
+        .time-filter button {
+            padding: 0.25rem 0.75rem;
+            border: none;
+            background: transparent;
+            border-radius: calc(var(--border-radius) - 2px);
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .time-filter button.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            font-style: italic;
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .emergency-alert {
+            background: linear-gradient(45deg, var(--danger-color), #c0392b);
+            color: white;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .offline-banner {
+            background: var(--warning-color);
+            color: white;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                margin: 1rem;
+                padding: 0 0.5rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .vital-signs {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --light-color: #1a1a1a;
+                --dark-color: #ffffff;
+                --border-color: #333;
+            }
+
+            body {
+                background-color: var(--light-color);
+                color: var(--dark-color);
+            }
+
+            .card {
+                background: #2a2a2a;
+                border-color: var(--border-color);
+            }
+
+            .device-tab {
+                background: #2a2a2a;
+                color: var(--dark-color);
+            }
+
+            .vital-card {
+                background: #2a2a2a;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Offline Banner -->
+    <div id="offline-banner" class="offline-banner" style="display: none;">
+        🔌 Connection lost. Attempting to reconnect...
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                🩺
+                <span>LifeLink Health Monitor</span>
+            </div>
+            <div class="user-info">
+                <div class="connection-status">
+                    <div class="status-dot" id="connection-status"></div>
+                    <span id="connection-text">Connected</span>
+                </div>
+                <span id="user-name">Dashboard</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Emergency Alert -->
+            <div id="emergency-alert" class="emergency-alert" style="display: none;">
+                <h3>🚨 EMERGENCY ALERT</h3>
+                <p id="emergency-message"></p>
+            </div>
+
+            <!-- Device Selector -->
+            <div class="device-selector card">
+                <div class="card-header">
+                    <div class="card-title">
+                        📱 Select Device
+                    </div>
+                </div>
+                <div class="device-tabs" id="device-tabs">
+                    <!-- Device tabs will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Vital Signs -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        💓 Vital Signs
+                    </div>
+                    <div class="time-filter">
+                        <button class="active" data-time="live">Live</button>
+                        <button data-time="1h">1H</button>
+                        <button data-time="6h">6H</button>
+                        <button data-time="24h">24H</button>
+                    </div>
+                </div>
+                <div class="vital-signs" id="vital-signs">
+                    <div class="vital-card">
+                        <div class="vital-icon">💓</div>
+                        <div class="vital-value" id="heart-rate">--</div>
+                        <div class="vital-label">Heart Rate (BPM)</div>
+                        <div class="vital-trend" id="heart-rate-trend"></div>
+                    </div>
+                    <div class="vital-card">
+                        <div class="vital-icon">🫁</div>
+                        <div class="vital-value" id="spo2">--</div>
+                        <div class="vital-label">SpO2 (%)</div>
+                        <div class="vital-trend" id="spo2-trend"></div>
+                    </div>
+                    <div class="vital-card">
+                        <div class="vital-icon">🌡️</div>
+                        <div class="vital-value" id="temperature">--</div>
+                        <div class="vital-label">Temperature (°C)</div>
+                        <div class="vital-trend" id="temperature-trend"></div>
+                    </div>
+                    <div class="vital-card">
+                        <div class="vital-icon">🔋</div>
+                        <div class="vital-value" id="battery">--</div>
+                        <div class="vital-label">Battery (%)</div>
+                        <div class="vital-trend" id="battery-trend"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Charts -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        📊 Health Trends
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="health-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Location Map -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        🗺️ Location Tracking
+                    </div>
+                    <div class="controls">
+                        <button class="btn btn-primary" id="center-map">📍 Center on Device</button>
+                        <button class="btn btn-success" id="share-location">📤 Share Location</button>
+                    </div>
+                </div>
+                <div class="map-container" id="map"></div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Device Status -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        ⚡ Device Status
+                    </div>
+                </div>
+                <div class="device-status">
+                    <div class="status-grid" id="device-status">
+                        <!-- Status items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Alerts -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        🚨 Recent Alerts
+                    </div>
+                    <button class="btn btn-primary" id="clear-alerts">Clear All</button>
+                </div>
+                <div class="alert-list" id="alert-list">
+                    <div class="no-data">No alerts</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        🔧 Quick Actions
+                    </div>
+                </div>
+                <div class="controls" style="flex-direction: column;">
+                    <button class="btn btn-danger" id="emergency-contact">📞 Contact Emergency</button>
+                    <button class="btn btn-warning" id="export-data">💾 Export Data</button>
+                    <button class="btn btn-primary" id="device-settings">⚙️ Device Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dashboard JavaScript will be in a separate file
+        // This includes socket.io connections, chart initialization, map setup, etc.
+    </script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
