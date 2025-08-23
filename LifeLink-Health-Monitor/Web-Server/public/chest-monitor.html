@@ -396,6 +396,10 @@
                 <div class="status-dot"></div>
                 <span>Live Monitoring Active</span>
             </div>
+            <button onclick="logout()" style="background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; border: none; padding: 10px 20px; border-radius: 25px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease;">
+                <i class='bx bx-log-out'></i>
+                Logout
+            </button>
         </div>
     </header>
 
@@ -963,6 +967,16 @@
 
         // Initialize everything when page loads
         document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            const token = localStorage.getItem('authToken');
+            const role = localStorage.getItem('userRole');
+            const userName = localStorage.getItem('userName');
+            
+            if (!token || role !== 'patient' || userName !== 'vinnet_mandanlkar') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
             initializeMonitoring();
             addVisualEffects();
             
@@ -981,6 +995,14 @@
                 updateECG();
             }
         });
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('userName');
+            window.location.href = 'login.html';
+        }
     </script>
 </body>
 </html>

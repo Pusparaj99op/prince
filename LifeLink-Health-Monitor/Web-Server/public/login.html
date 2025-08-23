@@ -41,35 +41,10 @@
                     <a href="forgot-password.html" id="forgotPasswordBtn">Forgot Password?</a>
                 </div>
                 
-                <button type="submit" id="loginBtn" class="btn">
+                <button  id="loginBtn" class="btn"">
                     <span id="loginText">Login</span>
                     <span id="loginSpinner" class="loading" style="display: none;"></span>
                 </button>
-                
-                <!-- Test Credentials Info -->
-                <div class="test-credentials" style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 8px; font-size: 0.9em;">
-                    <h4 style="margin: 0 0 10px 0; color: #495057;">Test Credentials:</h4>
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-                        <div>
-                            <strong>Patient:</strong><br>
-                            Username: vinnet_mandanlkar<br>
-                            Password: test123456<br>
-                            <small style="color: #6c757d;">→ Auto-redirects to Chest Monitor</small>
-                        </div>
-                        <div>
-                            <strong>Doctor:</strong><br>
-                            Username: pranay_gajbhiye<br>
-                            Password: doctor123456<br>
-                            <small style="color: #6c757d;">→ Redirects to Dashboard</small>
-                        </div>
-                    </div>
-                    <div style="text-align: center; margin-top: 10px;">
-                        <a href="?role=patient&username=vinnet_mandanlkar&password=test123456" 
-                           style="display: inline-block; padding: 8px 16px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-decoration: none; border-radius: 20px; font-size: 0.85em; font-weight: 600;">
-                            🩺 Quick Login to Chest Monitor
-                        </a>
-                    </div>
-                </div>
             </form>
         </div>
 
@@ -486,10 +461,15 @@
                         localStorage.setItem('userRole', data.user.role);
                         localStorage.setItem('userName', data.user.username);
                         
-                        // Special redirect for patient vinnet_mandanlkar to chest monitor
-                        if (data.user.username === 'vinnet_mandanlkar' && data.user.role === 'patient') {
+                        console.log('Login successful for:', data.user.username, 'with role:', data.user.role);
+                        
+                        // Role-based redirects - clear path matching
+                        if (data.user.role === 'patient' && data.user.username === 'vinnet_mandanlkar') {
                             window.location.href = 'chest-monitor.html';
+                        } else if (data.user.role === 'doctor' && data.user.username === 'pranay_gajbhiye') {
+                            window.location.href = '../public/doctor-dashboard.html';
                         } else {
+                            // Default dashboard for other users
                             window.location.href = 'dashboard.html';
                         }
                     } else {
@@ -540,7 +520,7 @@
                         registrationData.hospitalInfo = {
                             hospitalName: userData.hospitalName,
                             department: userData.department,
-                            licenseNumber: userData.licenseNumber
+                            licenseNumber: userData.licenseNumber,
                         };
                         
                         if (userData.role === 'doctor') {
